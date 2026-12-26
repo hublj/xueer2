@@ -94,6 +94,8 @@ export function rpcTimeoutMs(
   _params: unknown,
 ): number | undefined {
   if (method === "agent.compact") return AGENT_COMPACT_RPC_TIMEOUT_MS;
+  // Read-only kernel self-check: waits for one NDJSON round-trip in the sidecar.
+  if (method === "sidecar.handshake") return 5_000;
   if (method === "worktree.delegate.create" || method === "worktree.delegate.settle") {
     return WORKTREE_DELEGATE_RPC_TIMEOUT_MS;
   }

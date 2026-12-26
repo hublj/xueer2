@@ -1,6 +1,41 @@
 import { en, type EnglishCatalog } from "../en/index.js";
 
 export const ptBR = {
+kernelHealth: {
+    nav: "Versão",
+    title: "Versão",
+    subtitle: "Uma verificação ao vivo e somente leitura: versão do Xueer, kernel Pi embutido, host-core e protocolo de handshake.",
+    heroMeta: "Kernel Pi {{kernel}} · host-core {{host}} · protocolo {{protocol}}",
+    statusOk: "Kernel saudável",
+    statusAttention: "Precisa de atenção",
+    checking: "Verificando…",
+    checkedAt: "Verificado às {{time}}",
+    checksCaption: "Verificação ao vivo da versão do app, do kernel Pi embutido e do handshake; somente leitura, nada é alterado.",
+    checksTitle: "Verificação do kernel",
+    refresh: "Verificar novamente",
+    loadFailed: "A verificação não terminou: {{message}}",
+    unavailable: "Verificação indisponível",
+    pass: "Aprovado",
+    fail: "Falhou",
+    labels: {
+      appVersion: "Versão do Xueer",
+      hostVersion: "Versão do host-core",
+      kernelVersion: "Versão do kernel Pi",
+      protocol: "Versão do protocolo",
+    },
+    checks: {
+      source: "Origem do kernel",
+      version: "Versão do kernel",
+      capabilities: "Capacidades de execução",
+      handshake: "Protocolo de handshake",
+    },
+    checkDescriptions: {
+      source: "O kernel Pi vem embutido no app; nada externo é instalado ou procurado.",
+      version: "A versão do kernel Pi carregada pelo runtime do agente em execução corresponde a esta instalação.",
+      capabilities: "As capacidades centrais do kernel Pi (loop do agente, ferramentas, sessões, extensões, plugins Pi) estão disponíveis.",
+      handshake: "O app, o host-core e o runtime do agente concluem um handshake real e concordam com a versão do protocolo.",
+    },
+  },
   worktree: {
     menu: { group: "Git" },
     overviewMenu: "Mostrar todas as worktrees",

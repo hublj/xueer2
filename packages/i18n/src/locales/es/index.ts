@@ -1,6 +1,41 @@
 ﻿import { en, type EnglishCatalog } from "../en/index.js";
 
 export const es = {
+kernelHealth: {
+    nav: "Versión",
+    title: "Versión",
+    subtitle: "Una comprobación en vivo de solo lectura: versión de Xueer, kernel Pi integrado, host-core y protocolo de saludo.",
+    heroMeta: "Kernel Pi {{kernel}} · host-core {{host}} · protocolo {{protocol}}",
+    statusOk: "Kernel correcto",
+    statusAttention: "Requiere atención",
+    checking: "Comprobando…",
+    checkedAt: "Comprobado a las {{time}}",
+    checksCaption: "Comprobación en vivo de la versión de la app, el kernel Pi integrado y el saludo; solo lectura, no cambia nada.",
+    checksTitle: "Comprobación del kernel",
+    refresh: "Volver a comprobar",
+    loadFailed: "La comprobación no terminó: {{message}}",
+    unavailable: "Comprobación no disponible",
+    pass: "Correcto",
+    fail: "Falló",
+    labels: {
+      appVersion: "Versión de Xueer",
+      hostVersion: "Versión de host-core",
+      kernelVersion: "Versión del kernel Pi",
+      protocol: "Versión del protocolo",
+    },
+    checks: {
+      source: "Origen del kernel",
+      version: "Versión del kernel",
+      capabilities: "Capacidades en ejecución",
+      handshake: "Protocolo de saludo",
+    },
+    checkDescriptions: {
+      source: "El kernel Pi viene incluido en la app; no se instala ni busca nada externo.",
+      version: "La versión del kernel Pi cargada por el runtime del agente en ejecución coincide con esta instalación.",
+      capabilities: "Las capacidades básicas del kernel Pi (bucle del agente, herramientas, sesiones, extensiones, plugins Pi) están disponibles.",
+      handshake: "La app, host-core y el runtime del agente completan un saludo real y coinciden en la versión del protocolo.",
+    },
+  },
   "worktree": {
     "menu": { "group": "Git" },
     "overviewMenu": "Mostrar todos los worktrees",

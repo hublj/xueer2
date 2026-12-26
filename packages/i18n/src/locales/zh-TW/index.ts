@@ -1,6 +1,41 @@
 import { en, type EnglishCatalog } from "../en/index.js";
 
 export const zhTW = {
+kernelHealth: {
+    nav: "版本號",
+    title: "版本號",
+    subtitle: "對雪兒自身做一次唯讀檢測：軟體版本、內建 Pi 核心、宿主版本與握手協定。",
+    heroMeta: "Pi 核心 {{kernel}} · 宿主 {{host}} · 協定 {{protocol}}",
+    statusOk: "核心正常",
+    statusAttention: "需要處理",
+    checking: "正在檢測…",
+    checkedAt: "檢測時間：{{time}}",
+    checksCaption: "軟體版本、內建 Pi 核心與握手協定的即時體檢，唯讀，不會改動任何內容。",
+    checksTitle: "核心檢測",
+    refresh: "重新檢測",
+    loadFailed: "檢測沒有完成：{{message}}",
+    unavailable: "暫時無法檢測",
+    pass: "通過",
+    fail: "異常",
+    labels: {
+      appVersion: "雪兒版本",
+      hostVersion: "宿主版本（host-core）",
+      kernelVersion: "Pi 核心版本",
+      protocol: "協定版本",
+    },
+    checks: {
+      source: "核心來源",
+      version: "核心版本",
+      capabilities: "執行能力",
+      handshake: "握手協定",
+    },
+    checkDescriptions: {
+      source: "Pi 核心隨應用一起內建，不需要額外安裝或尋找外部程式。",
+      version: "確認正在執行的 agent 執行環境載入的 Pi 核心版本與目前安裝一致。",
+      capabilities: "確認 Pi 核心的核心能力（智慧體迴圈、工具、工作階段、擴充、Pi 外掛）都能用。",
+      handshake: "應用、host-core 與 agent 執行環境完成一次真實握手，協定版本必須一致。",
+    },
+  },
   worktree: {
     menu: { group: "Git" },
     overviewMenu: "查看所有工作樹",

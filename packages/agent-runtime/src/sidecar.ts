@@ -18,6 +18,7 @@ import {
   type RuntimePromptAttachment,
   type RuntimeProviderConfig,
 } from "./runtime.js";
+import { piKernelHandshake } from "./pi-kernel-handshake.js";
 import type { PayloadBaseline } from "./context-view.js";
 import type { PluginSkillDef } from "./plugin-skills-prompt.js";
 import type { SessionMessageOrigin, TrustedExtensionSpec } from "@xueer/shared";
@@ -454,6 +455,8 @@ async function handle(method: string, params: any): Promise<unknown> {
     }
     case "sidecar.health":
       return { ok: true, runtimes: runtimes.size };
+    case "sidecar.handshake":
+      return piKernelHandshake();
     case "native.session.list": {
       const service = await getNativePiService();
       return { sessions: await service.list({ projectPaths: nativeProjectPaths(params) }) };

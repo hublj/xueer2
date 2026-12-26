@@ -1,6 +1,41 @@
 ﻿import { en, type EnglishCatalog } from "../en/index.js";
 
 export const de = {
+kernelHealth: {
+    nav: "Version",
+    title: "Version",
+    subtitle: "Ein schreibgeschützter Live-Check: Xueer-Version, eingebetteter Pi-Kernel, Host-Core und Handshake-Protokoll.",
+    heroMeta: "Pi-Kernel {{kernel}} · Host-Core {{host}} · Protokoll {{protocol}}",
+    statusOk: "Kernel in Ordnung",
+    statusAttention: "Handlungsbedarf",
+    checking: "Wird geprüft…",
+    checkedAt: "Geprüft um {{time}}",
+    checksCaption: "Live-Check von App-Version, eingebettetem Pi-Kernel und Handshake-Protokoll – schreibgeschützt, es wird nichts geändert.",
+    checksTitle: "Kernel-Prüfung",
+    refresh: "Erneut prüfen",
+    loadFailed: "Die Prüfung wurde nicht abgeschlossen: {{message}}",
+    unavailable: "Prüfung nicht verfügbar",
+    pass: "Bestanden",
+    fail: "Fehlgeschlagen",
+    labels: {
+      appVersion: "Xueer-Version",
+      hostVersion: "Host-Core-Version",
+      kernelVersion: "Pi-Kernel-Version",
+      protocol: "Protokollversion",
+    },
+    checks: {
+      source: "Kernel-Quelle",
+      version: "Kernel-Version",
+      capabilities: "Laufzeitfunktionen",
+      handshake: "Handshake-Protokoll",
+    },
+    checkDescriptions: {
+      source: "Der Pi-Kernel ist in die App eingebettet; es wird nichts extern installiert oder gesucht.",
+      version: "Die vom laufenden Agent-Runtime geladene Pi-Kernel-Version entspricht dieser Installation.",
+      capabilities: "Die Kernfunktionen des Pi-Kernels (Agent-Schleife, Werkzeuge, Sitzungen, Erweiterungen, Pi-Plugins) sind verfügbar.",
+      handshake: "App, host-core und Agent-Runtime führen einen echten Handshake durch und stimmen der Protokollversion zu.",
+    },
+  },
   "worktree": {
     "menu": { "group": "Git" },
     "overviewMenu": "Alle Worktrees anzeigen",

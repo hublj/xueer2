@@ -1,4 +1,4 @@
-import type { ReviewContextLines, ReviewContextResult, ReviewTurnsPage, ReviewChangesPage, ContextSegmentPage, ContextLifecycleEvent, ContextViewSnapshot } from "@xueer/shared";
+import type { KernelHealthReport, ReviewContextLines, ReviewContextResult, ReviewTurnsPage, ReviewChangesPage, ContextSegmentPage, ContextLifecycleEvent, ContextViewSnapshot } from "@xueer/shared";
 type ClipboardDirectoryPaste = {
   items: Array<{ kind: "directory"; path: string; name: string } | { kind: "file"; name: string }>;
   token: string | null;
@@ -782,6 +782,7 @@ function normalizePlansChangedEvent(value: unknown): PlanningStateEvent {
 
 export const api = {
   getVersion: () => invoke<AppVersionInfo>(IPC.invoke.appGetVersion),
+  kernelHealth: () => invoke<KernelHealthReport>(IPC.invoke.appKernelHealth),
   health: () => invoke<HostHealth>(IPC.invoke.appHealth),
   getOnboarding: () => invoke<OnboardingState>(IPC.invoke.appGetOnboarding),
   dismissOnboarding: () => invoke(IPC.invoke.appDismissOnboarding),

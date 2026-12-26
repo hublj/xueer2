@@ -3,6 +3,23 @@ export const SCHEMA_VERSION = 16 as const;
 export const APP_ID = "com.xueer.pai";
 export const APP_NAME = "雪儿";
 export const APP_VERSION = "2.0.0";
+/**
+ * Vendored Pi kernel version. Kept in sync with vendor/pi/upstream.json by
+ * `pnpm check:pi-kernel` and rewritten by `pnpm kernel:upgrade`.
+ */
+export const PI_KERNEL_VERSION = "1.5.2";
+export const PI_KERNEL_PACKAGES = [
+  "pi-agent-core",
+  "pi-ai",
+  "pi-codemode",
+  "pi-coding-agent",
+  "pi-mcp",
+  "pi-schema",
+  "pi-telemetry",
+  "pi-tui",
+] as const;
+/** Handshake contract between Electron main and the agent-runtime sidecar. */
+export const PI_KERNEL_HANDSHAKE_CONTRACT = "xueer-agent-runtime/1";
 
 export const APP_MENU_COMMANDS = [
   "newTask",
@@ -76,6 +93,8 @@ export const IPC = {
     storageClearCache: "xueer/storage/clearCache",
     storageRemoveBackup: "xueer/storage/removeBackup",
     appGetVersion: "xueer/app/getVersion",
+    /** Live self-check of the app, host-core, bundled Pi kernel and handshake. */
+    appKernelHealth: "xueer/app/kernelHealth",
     appOpenFeedback: "xueer/app/openFeedback",
     appHealth: "xueer/app/health",
     appGetOnboarding: "xueer/app/getOnboarding",

@@ -57,6 +57,25 @@ for (const name of manifest.packages) {
   }
 }
 
+const protocolPath = join(root, "packages", "shared", "src", "protocol.ts");
+if (!existsSync(protocolPath)) {
+  failures.push("missing packages/shared/src/protocol.ts");
+} else {
+  const protocol = readFileSync(protocolPath, "utf8");
+  if (!protocol.includes(`export const PI_KERNEL_VERSION = "${version}";`)) {
+    failures.push(`packages/shared/src/protocol.ts PI_KERNEL_VERSION does not match manifest version ${version}`);
+  }
+  const listed = protocol.match(/export const PI_KERNEL_PACKAGES = \[([\s\S]*?)\] as const;/);
+  if (!listed) {
+    failures.push("packages/shared/src/protocol.ts is missing PI_KERNEL_PACKAGES");
+  } else {
+    const names = [...listed[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+    if (JSON.stringify(names) !== JSON.stringify(manifest.packages)) {
+      failures.push("packages/shared/src/protocol.ts PI_KERNEL_PACKAGES does not match vendor/pi/upstream.json");
+    }
+  }
+}
+
 for (const { patch } of manifest.delta) {
   if (!existsSync(join(vendorRoot, patch))) failures.push(`missing delta patch vendor/pi/${patch}`);
 }

@@ -146,6 +146,21 @@ try {
 manifest.version = version;
 manifest.updatedAt = new Date().toISOString().slice(0, 10);
 writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+
+const protocolPath = join(root, "packages", "shared", "src", "protocol.ts");
+if (existsSync(protocolPath)) {
+  const packageLines = manifest.packages.map((name) => `  "${name}",`).join("\n");
+  const nextProtocol = readFileSync(protocolPath, "utf8")
+    .replace(
+      /export const PI_KERNEL_VERSION = "[^"]+";/,
+      `export const PI_KERNEL_VERSION = "${version}";`,
+    )
+    .replace(
+      /export const PI_KERNEL_PACKAGES = \[[\s\S]*?\] as const;/,
+      `export const PI_KERNEL_PACKAGES = [\n${packageLines}\n] as const;`,
+    );
+  writeFileSync(protocolPath, nextProtocol);
+}
 console.log(`Vendored Pi kernel is now ${version}.`);
 console.log("Linking the workspace packages (pnpm install)...");
 const install = spawnSync("pnpm", ["install", "--reporter=append-only"], {

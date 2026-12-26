@@ -69,7 +69,8 @@ the page underneath keeps its state.
   12. **System / 系统** — Lucide `Monitor` (network, storage, power, window close behavior)
   13. **Cloud sync / 云同步** — Lucide `CloudDownload` (encrypted portable configuration backup and bidirectional sync; Experimental, all builds)
   14. **Remote Hosts / 远程主机** — Lucide `Globe` (experimental SSH hosts, sessions, and explicit model copy)
-  15. **Info / 信息** — Lucide `Info` (versions, logs, updates, developer)
+  15. **Version / 版本号** — Lucide `Shield` (read-only kernel self-check: app version, bundled Pi kernel, host-core, handshake)
+  16. **Info / 信息** — Lucide `Info` (app info summary, logs, updates, developer)
   Rail icons are decorative (`aria-hidden` via the SVG default) and stay
   monochrome with the rail label, except on the selected row, where the glyph
   takes the accent alongside the row's accent-tinted pill; do not reuse
@@ -85,7 +86,7 @@ the page underneath keeps its state.
   `Preferences` / `偏好` (Appearance, Conversation, Shortcuts, Voice),
   `Agent` / `智能体` (Behavior, Models, Instructions, Skills, MCP, Subagents),
   `Workspace` / `工作区` (Projects), and `System` / `系统` (System, Cloud sync,
-  Remote Hosts, Info; Cloud sync and Remote Hosts are Experimental destinations
+  Remote Hosts, Version, Info; Cloud sync and Remote Hosts are Experimental destinations
   available in all builds). Headings are muted, non-interactive labels at the
   smallest legible type step with letter spacing, and they use whitespace for
   separation; no divider lines are rendered. These are visual landmarks only,
@@ -122,6 +123,17 @@ the page underneath keeps its state.
   uses Host defaults and never activates local workspaces.
   The narrow MVP supports text, tool/input responses and read-only files/diffs;
   terminal, attachments, local model controls and local plugin/MCP actions are absent.
+- **Version / 版本号** is a System destination that inspects Xueer itself rather
+  than any external agent CLI. Opening it (or pressing **Check again**) calls
+  `xueer/app/kernelHealth`, which performs a fresh `app.handshake` with
+  host-core and a live `sidecar.handshake` with the embedded agent runtime.
+  It shows the app version, bundled Pi kernel version (`PI_KERNEL_VERSION`,
+  kept in sync with `vendor/pi/upstream.json`), host-core version and protocol,
+  and four checks: kernel source (bundled), kernel version, runtime
+  capabilities, and handshake protocol. The check is read-only and reports
+  failures as visible Badges/details instead of throwing. The agent's system
+  prompt declares the same app and Pi kernel versions as runtime facts, so it
+  can answer "which kernel do you run on" truthfully.
 - Loaded plugin Settings entries may appear only in a final **Extensions** group
   after all core groups. The host owns their ordering, search result, titlebar
   and fallback to General. The rail icon is the destination's host token
@@ -1106,7 +1118,7 @@ system while preserving their different data ownership:
    Conversation / 对话, Shortcuts / 快捷键, Voice / 语音, Behavior / 行为,
    Models / 模型, Instructions / 指令, Skills / 技能, MCP, Subagents / 子智能体,
    Projects / 项目, System / 系统, Cloud sync / 云同步 and Remote Hosts /
-   远程主机 (both Experimental, all builds), and Info / 信息 in that order. The
+   远程主机 (both Experimental, all builds), Version / 版本号, and Info / 信息 in that order. The
    rows are grouped under Preferences / 偏好, Agent / 智能体,
    Workspace / 工作区, and System / 系统. There is no Usage / 用量 destination,
    and no General or AI destination: those ids resolve to Appearance and

@@ -1,4 +1,4 @@
-import { appendLocalFileReferenceContext } from "@xueer/shared";
+import { APP_VERSION, PI_KERNEL_VERSION, PROTOCOL_VERSION, appendLocalFileReferenceContext } from "@xueer/shared";
 import type { ContextSegmentPage, ContextViewSnapshot } from "@xueer/shared";
 import type { ContextPayloadChange, ContextSegmentFingerprint, ContextSubagentSummary, ContextToolSource } from "@xueer/shared";
 import { buildContextView, diffPayloadSignatures, fingerprintSegments, messageChars, summarizeSubagents, type BuiltContextView, type PayloadBaseline, type PayloadSignature } from "./context-view.js";
@@ -2338,6 +2338,8 @@ Do not invent objections or turn speculative risks into blockers. Stop when the 
         : []),
       // Isolated session (ADR 0329).
       ...(this.workspaceRoot ? [isolatedWorkspaceGuidance()] : []),
+      // Runtime self-knowledge: answer app/kernel version questions truthfully.
+      `Runtime versions: Xueer app ${APP_VERSION}; bundled Pi kernel ${PI_KERNEL_VERSION}; host protocol ${PROTOCOL_VERSION}. When the user asks which version or kernel you run on, report these values as declared runtime facts.`,
     ];
     // 雪儿：回到底层引擎 pi-ai 的原生行为——SYSTEM.md 文件整段替换 preamble，
     // 不再阉割成"只占第一段"。英文操作规则挪到 operations section 独立成段，

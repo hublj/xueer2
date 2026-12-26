@@ -1,6 +1,41 @@
 import { en, type EnglishCatalog } from "../en/index.js";
 
 export const tr = {
+kernelHealth: {
+    nav: "Sürüm",
+    title: "Sürüm",
+    subtitle: "Xueer sürümü, uygulamaya gömülü Pi çekirdeği, host-core ve el sıkışma protokolü için canlı, salt okunur bir denetim.",
+    heroMeta: "Pi çekirdeği {{kernel}} · host-core {{host}} · protokol {{protocol}}",
+    statusOk: "Çekirdek sağlıklı",
+    statusAttention: "İlgilenilmesi gerekiyor",
+    checking: "Denetleniyor…",
+    checkedAt: "Denetim saati: {{time}}",
+    checksCaption: "Uygulama sürümü, gömülü Pi çekirdeği ve el sıkışma protokolünün canlı denetimi; salt okunur, hiçbir şey değiştirilmez.",
+    checksTitle: "Çekirdek denetimi",
+    refresh: "Yeniden denetle",
+    loadFailed: "Denetim tamamlanamadı: {{message}}",
+    unavailable: "Denetim kullanılamıyor",
+    pass: "Geçti",
+    fail: "Başarısız",
+    labels: {
+      appVersion: "Xueer sürümü",
+      hostVersion: "host-core sürümü",
+      kernelVersion: "Pi çekirdek sürümü",
+      protocol: "Protokol sürümü",
+    },
+    checks: {
+      source: "Çekirdek kaynağı",
+      version: "Çekirdek sürümü",
+      capabilities: "Çalışma zamanı yetenekleri",
+      handshake: "El sıkışma protokolü",
+    },
+    checkDescriptions: {
+      source: "Pi çekirdeği uygulamayla birlikte gelir; dışarıdan hiçbir şey kurulmaz ya da aranmaz.",
+      version: "Çalışan ajan çalışma zamanının yüklediği Pi çekirdek sürümünün bu kurulumla eşleştiğini doğrular.",
+      capabilities: "Pi çekirdeğinin temel yeteneklerinin (ajan döngüsü, araçlar, oturumlar, eklentiler, Pi eklentileri) kullanılabilir olduğunu doğrular.",
+      handshake: "Uygulama, host-core ve ajan çalışma zamanı gerçek bir el sıkışma yapar ve protokol sürümünde anlaşır.",
+    },
+  },
   worktree: {
     menu: { group: "Git" },
     overviewMenu: "Tüm worktree'leri göster",

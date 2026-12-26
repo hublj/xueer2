@@ -4387,3 +4387,20 @@
   color: var(--text-muted);
   line-height: 1.5;
 }
+
+/* Settings → Version: read-only kernel self-check. */
+.settings-version-status {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.kernel-health-error {
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--ds-error) 10%, transparent);
+  color: var(--ds-error);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  overflow-wrap: anywhere;
+}

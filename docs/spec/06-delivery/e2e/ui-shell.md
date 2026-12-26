@@ -3648,7 +3648,7 @@ PowerShell-launched fixture; activation must not restore the native outline.
 - **Steps:**
   1. Open Settings. The rail lists Appearance, Conversation, Shortcuts, Voice,
      Behavior, Models, Instructions, Skills, MCP, Subagents, Projects, System,
-     Cloud sync, Remote Hosts, Info, in four titled clusters.
+     Cloud sync, Remote Hosts, Version, Info, in four titled clusters.
   2. Visit Appearance: Interface (theme, language, font, font size, and on
      macOS translucency), Sidebar with its two indented sub-switches, Radial
      context menu, Startup. No network, storage, power or close-behavior card.
@@ -3715,3 +3715,24 @@ PowerShell-launched fixture; activation must not restore the native outline.
   `apps/desktop/test/app-store-sidebar.test.mjs` and
   `apps/desktop/test/project-create-dialog.test.mjs`; full UI scenario remains
   Draft and is run only when explicitly requested in a capable environment.
+
+## E2E-KERNEL-VERSION-self-check
+
+- **Scenario:** Settings → Version reports the software and bundled kernel
+  version from live checks, not a hard-coded label, and the agent knows the
+  same runtime version facts.
+- **Steps:**
+  1. Open Settings → Version. Confirm the hero shows the running app version
+     (2.0.0), bundled Pi kernel version (1.5.2), host-core version and protocol.
+  2. Confirm the Kernel check card lists Kernel source, Kernel version,
+     Runtime capabilities and Handshake protocol, all passing for a healthy
+     install; press Check again and confirm the checked-at time updates.
+  3. Block the sidecar (development build) and press Check again: Kernel
+     version and Handshake protocol report failures with the sidecar error,
+     and the page does not hang or crash.
+  4. Ask the agent "你的内核是哪个版本？": it answers with the bundled Pi kernel
+     version and app version declared in its runtime facts instead of saying
+     the version is undeclared.
+- **Automation:** `apps/desktop/test/kernel-health.test.mjs`,
+  `packages/agent-runtime/src/pi-kernel-handshake.test.ts`, and the runtime
+  prompt test in `runtime.test.ts`.

@@ -28,6 +28,7 @@ import {
   IconPalette,
   IconSearch,
   IconServer,
+  IconShield,
   IconSliders,
   IconSparkles,
   IconCloudDown,
@@ -195,6 +196,7 @@ export function SettingsPage() {
       system: <IconMonitor size={14} />,
       sync: <IconCloudDown size={14} />,
       remoteHosts: <IconGlobe size={14} />,
+      version: <IconShield size={14} />,
       about: <IconInfo size={14} />,
     };
     return navEntries.map((entry) => ({

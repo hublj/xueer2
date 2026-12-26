@@ -1,6 +1,41 @@
 import { en, type EnglishCatalog } from "../en/index.js";
 
 export const zhCN = {
+kernelHealth: {
+    nav: "版本号",
+    title: "版本号",
+    subtitle: "对雪儿自身做一次只读检测：软件版本、内置 Pi 内核、宿主版本和握手协议。",
+    heroMeta: "Pi 内核 {{kernel}} · 宿主 {{host}} · 协议 {{protocol}}",
+    statusOk: "内核正常",
+    statusAttention: "需要处理",
+    checking: "正在检测…",
+    checkedAt: "检测时间：{{time}}",
+    checksCaption: "软件版本、内置 Pi 内核与握手协议的实时体检，只读，不会改动任何内容。",
+    checksTitle: "内核检测",
+    refresh: "重新检测",
+    loadFailed: "检测没有完成：{{message}}",
+    unavailable: "暂时无法检测",
+    pass: "通过",
+    fail: "异常",
+    labels: {
+      appVersion: "雪儿版本",
+      hostVersion: "宿主版本（host-core）",
+      kernelVersion: "Pi 内核版本",
+      protocol: "协议版本",
+    },
+    checks: {
+      source: "内核来源",
+      version: "内核版本",
+      capabilities: "运行能力",
+      handshake: "握手协议",
+    },
+    checkDescriptions: {
+      source: "Pi 内核随应用一起自带，不需要额外安装或查找外部程序。",
+      version: "确认正在运行的 agent 运行时加载的 Pi 内核版本与当前安装一致。",
+      capabilities: "确认 Pi 内核的核心能力（智能体循环、工具、会话、扩展、Pi 插件）都能用。",
+      handshake: "应用、host-core 与 agent 运行时完成一次真实握手，协议版本必须一致。",
+    },
+  },
   worktree: {
     menu: { group: "Git" },
     overviewMenu: "查看所有工作树",

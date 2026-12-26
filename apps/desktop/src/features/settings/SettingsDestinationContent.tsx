@@ -13,6 +13,7 @@ import { ConfigSyncPage } from "../../components/settings/ConfigSyncPage";
 import { VoiceSettingsSection } from "./voice/VoiceSettingsSection";
 import { AgentInstructionsSection } from "./agent-sections";
 import { AboutSettings } from "./pages/AboutSettings";
+import { VersionSettings } from "./pages/VersionSettings";
 import { AgentBehaviorSettings } from "./pages/AgentBehaviorSettings";
 import { AppearanceSettings } from "./pages/AppearanceSettings";
 import { MemorySettings } from "./pages/MemorySettings";
@@ -134,6 +135,8 @@ export function SettingsDestinationContent({
       {tab === "sync" && !tabHidden && <ConfigSyncPage />}
 
       {tab === "remoteHosts" && !tabHidden && <RemoteHostsPage />}
+
+      {tab === "version" && <VersionSettings />}
 
       {tab === "about" && (
         <AboutSettings settings={settings ?? null} saveSettings={saveSettings} />

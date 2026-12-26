@@ -1,6 +1,41 @@
 ﻿import { en, type EnglishCatalog } from "../en/index.js";
 
 export const fr = {
+kernelHealth: {
+    nav: "Version",
+    title: "Version",
+    subtitle: "Vérification en direct et en lecture seule : version de Xueer, noyau Pi intégré, host-core et protocole de poignée de main.",
+    heroMeta: "Noyau Pi {{kernel}} · host-core {{host}} · protocole {{protocol}}",
+    statusOk: "Noyau opérationnel",
+    statusAttention: "À traiter",
+    checking: "Vérification…",
+    checkedAt: "Vérifié à {{time}}",
+    checksCaption: "Vérification en direct de la version de l'app, du noyau Pi intégré et de la poignée de main ; lecture seule, rien n'est modifié.",
+    checksTitle: "Vérification du noyau",
+    refresh: "Revérifier",
+    loadFailed: "La vérification ne s'est pas terminée : {{message}}",
+    unavailable: "Vérification indisponible",
+    pass: "Réussi",
+    fail: "Échec",
+    labels: {
+      appVersion: "Version de Xueer",
+      hostVersion: "Version de host-core",
+      kernelVersion: "Version du noyau Pi",
+      protocol: "Version du protocole",
+    },
+    checks: {
+      source: "Origine du noyau",
+      version: "Version du noyau",
+      capabilities: "Capacités d'exécution",
+      handshake: "Protocole de poignée de main",
+    },
+    checkDescriptions: {
+      source: "Le noyau Pi est intégré à l'application ; rien n'est installé ni recherché à l'extérieur.",
+      version: "La version du noyau Pi chargée par le runtime de l'agent en cours correspond à cette installation.",
+      capabilities: "Les capacités de base du noyau Pi (boucle d'agent, outils, sessions, extensions, plugins Pi) sont disponibles.",
+      handshake: "L'application, host-core et le runtime de l'agent réalisent une vraie poignée de main et s'accordent sur la version du protocole.",
+    },
+  },
   "worktree": {
     "menu": { "group": "Git" },
     "overviewMenu": "Afficher tous les worktrees",

@@ -12,7 +12,7 @@ import {
   toToolDeclaration,
   type AssistantMessage,
 } from "@earendil-works/pi-ai";
-import { applyMessageUpdate, deltaStreamPayloadFits, formatSessionMessage, type SessionMessageOrigin } from "@xueer/shared";
+import { APP_VERSION, PI_KERNEL_VERSION, applyMessageUpdate, deltaStreamPayloadFits, formatSessionMessage, type SessionMessageOrigin } from "@xueer/shared";
 import { restoreAssistantProviderReplay } from "./assistant-provider-replay.js";
 import { estimateContextTokens as estimateTranscriptTokens } from "@earendil-works/pi-ai/utils/estimate";
 import { buildSessionContext } from "./session-context.js";
@@ -1532,6 +1532,18 @@ describe("custom system prompt files (issue #542)", () => {
       "Images display only as PNG, JPEG, GIF, WebP, SVG, BMP, ICO, or AVIF files of at most 5 MB in the workspace or the session scratch directory",
     );
     expect(prompt).not.toContain("MARKER-XYZ-123");
+
+    await runtime.dispose();
+  });
+
+  it("declares the app and bundled Pi kernel versions as runtime facts", async () => {
+    const runtime = createRuntime({ customSystemPrompt: { replace: persona } });
+    const prompt = promptOf(runtime);
+
+    expect(prompt).toContain(
+      `Runtime versions: Xueer app ${APP_VERSION}; bundled Pi kernel ${PI_KERNEL_VERSION}; host protocol`,
+    );
+    expect(prompt).toContain("report these values as declared runtime facts");
 
     await runtime.dispose();
   });

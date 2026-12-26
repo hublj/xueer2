@@ -12,6 +12,8 @@ import {
   buildBugReportUrl,
 } from "@xueer/shared";
 import { globalInstructionPath } from "@xueer/agent-runtime";
+import { checkKernelHealth } from "../kernel-health";
+import type { AgentSidecar } from "../agent-sidecar";
 import type { HostProcess } from "../host-process";
 import type { AppUpdaterController } from "../updater";
 import type { IpcRegistrar } from "./types";
@@ -19,6 +21,7 @@ import type { IpcRegistrar } from "./types";
 export type AppIpcDependencies = {
   registrar: IpcRegistrar;
   getHost: () => HostProcess | null;
+  getSidecar: () => AgentSidecar | null;
   getPluginLauncherWindow: () => BrowserWindow | null;
   togglePluginLauncher: () => Promise<void>;
   safeOpenExternal: (url: unknown) => Promise<void>;
@@ -29,6 +32,7 @@ export type AppIpcDependencies = {
 export function registerAppIpc({
   registrar,
   getHost,
+  getSidecar,
   getPluginLauncherWindow,
   togglePluginLauncher,
   safeOpenExternal,
@@ -93,6 +97,10 @@ export function registerAppIpc({
     if (!host) throw new Error("host unavailable");
     return host.call("app.health");
   });
+
+  handle(IPC.invoke.appKernelHealth, async () =>
+    checkKernelHealth({ getHost, getSidecar }),
+  );
 
   handle(IPC.invoke.appGetOnboarding, async () => {
     const host = getHost();

@@ -283,6 +283,7 @@ export function registerIpcHandlers(dependencies: RegisterIpcDependencies) {
   registerAppIpc({
     registrar,
     getHost,
+    getSidecar,
     getPluginLauncherWindow,
     togglePluginLauncher,
     safeOpenExternal,

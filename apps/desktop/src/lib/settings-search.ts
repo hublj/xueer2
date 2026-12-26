@@ -28,6 +28,7 @@ export type SettingsTabId =
   | "system"
   | "sync"
   | "remoteHosts"
+  | "version"
   | "about";
 
 export type SettingsNavGroupId =
@@ -433,6 +434,27 @@ export const SETTINGS_NAV: SettingsNavEntry[] = [
       "settings.remoteHosts.statusOnline",
       "settings.remoteHosts.statusOffline",
       "settings.remoteHosts.experimental",
+    ],
+  },
+  {
+    id: "version",
+    labelKey: "kernelHealth.nav",
+    titleKey: "kernelHealth.title",
+    subtitleKey: "kernelHealth.subtitle",
+    group: "system",
+    keywordKeys: [
+      "kernelHealth.nav",
+      "kernelHealth.title",
+      "kernelHealth.labels.appVersion",
+      "kernelHealth.labels.hostVersion",
+      "kernelHealth.labels.kernelVersion",
+      "kernelHealth.labels.protocol",
+      "kernelHealth.checksTitle",
+      "kernelHealth.checks.source",
+      "kernelHealth.checks.version",
+      "kernelHealth.checks.capabilities",
+      "kernelHealth.checks.handshake",
+      "kernelHealth.refresh",
     ],
   },
   {

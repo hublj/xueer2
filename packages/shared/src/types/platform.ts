@@ -20,6 +20,60 @@ export type HostHealth = {
   uptimeMs: number;
 };
 
+/** Capability flags proven by the agent-runtime sidecar's kernel handshake. */
+export type KernelCapabilities = {
+  agentLoop: boolean;
+  tools: boolean;
+  sessions: boolean;
+  trustedExtensions: boolean;
+  piPackages: boolean;
+};
+
+/** Reply to `sidecar.handshake`, proving the embedded Pi kernel is alive. */
+export type KernelHandshakeResult = {
+  ok: true;
+  contract: string;
+  appVersion: string;
+  kernel: {
+    name: "pi";
+    version: string;
+    packages: string[];
+  };
+  capabilities: KernelCapabilities;
+};
+
+export type KernelHealthCheckId =
+  | "source"
+  | "version"
+  | "capabilities"
+  | "handshake";
+
+export type KernelHealthCheck = {
+  id: KernelHealthCheckId;
+  ok: boolean;
+  /** Short technical evidence, e.g. "Pi 1.5.2 · app 2.0.0". */
+  detail: string;
+};
+
+/** Live self-check served to Settings → Version. Read-only. */
+export type KernelHealthReport = {
+  ok: boolean;
+  appVersion: string;
+  protocolVersion: number;
+  schemaVersion: number;
+  hostVersion: string | null;
+  hostProtocolVersion: number | null;
+  kernel: {
+    name: "pi";
+    version: string;
+    source: "bundled";
+    packages: string[];
+  };
+  checks: KernelHealthCheck[];
+  detail: string;
+  checkedAt: string;
+};
+
 /** Payload of the `hostStatus` push event (backend supervision state). */
 export type HostStatusEvent = {
   ok: boolean;

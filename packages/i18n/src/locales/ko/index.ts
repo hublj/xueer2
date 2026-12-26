@@ -1,6 +1,41 @@
 import { en, type EnglishCatalog } from "../en/index.js";
 
 export const ko = {
+kernelHealth: {
+    nav: "버전",
+    title: "버전",
+    subtitle: "雪儿 버전, 내장 Pi 커널, host-core와 핸드셰이크 프로토콜을 실시간으로 읽기 전용 점검합니다.",
+    heroMeta: "Pi 커널 {{kernel}} · host-core {{host}} · 프로토콜 {{protocol}}",
+    statusOk: "커널 정상",
+    statusAttention: "확인 필요",
+    checking: "점검 중…",
+    checkedAt: "점검 시간: {{time}}",
+    checksCaption: "앱 버전, 내장 Pi 커널, 핸드셰이크를 실시간으로 점검합니다. 읽기 전용이며 아무것도 바꾸지 않습니다.",
+    checksTitle: "커널 점검",
+    refresh: "다시 점검",
+    loadFailed: "점검이 끝나지 않았습니다: {{message}}",
+    unavailable: "점검 불가",
+    pass: "통과",
+    fail: "실패",
+    labels: {
+      appVersion: "雪儿 버전",
+      hostVersion: "host-core 버전",
+      kernelVersion: "Pi 커널 버전",
+      protocol: "프로토콜 버전",
+    },
+    checks: {
+      source: "커널 출처",
+      version: "커널 버전",
+      capabilities: "실행 기능",
+      handshake: "핸드셰이크 프로토콜",
+    },
+    checkDescriptions: {
+      source: "Pi 커널은 앱에 내장되어 있어 외부에서 설치하거나 찾지 않습니다.",
+      version: "실행 중인 에이전트 런타임이 불러온 Pi 커널 버전이 이 설치본과 같은지 확인합니다.",
+      capabilities: "Pi 커널의 핵심 기능(에이전트 루프, 도구, 세션, 확장, Pi 플러그인)을 모두 사용할 수 있는지 확인합니다.",
+      handshake: "앱, host-core, 에이전트 런타임이 실제로 핸드셰이크하고 프로토콜 버전이 일치하는지 확인합니다.",
+    },
+  },
   worktree: {
     menu: { group: "Git" },
     overviewMenu: "모든 워크트리 보기",
