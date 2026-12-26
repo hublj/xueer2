@@ -20,7 +20,6 @@ import {
   readFileSync,
   renameSync,
   rmSync,
-  writeFileSync,
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -74,13 +73,18 @@ async function downloadPackage(name) {
     const tarballUrl = meta?.dist?.tarball;
     if (!tarballUrl) throw new Error("registry entry has no tarball");
     const tarballResponse = await fetchWithRetry(tarballUrl);
-    const tgzPath = join(stagingRoot, `${name}.tgz`);
-    writeFileSync(tgzPath, Buffer.from(await tarballResponse.arrayBuffer()));
+    const tgz = Buffer.from(await tarballResponse.arrayBuffer());
     const rawDir = join(stagingRoot, `${name}-raw`);
     mkdirSync(rawDir, { recursive: true });
-    const tar = spawnSync("tar", ["-xzf", tgzPath, "-C", rawDir], { encoding: "utf8" });
+    // Feed the archive over stdin and unpack with cwd=rawDir: GNU tar on
+    // Windows parses a drive-letter path such as D:\... as a remote host.
+    const tar = spawnSync("tar", ["-xzf", "-"], {
+      cwd: rawDir,
+      input: tgz,
+      encoding: "utf8",
+      maxBuffer: 16 * 1024 * 1024,
+    });
     if (tar.status !== 0) throw new Error(`tar failed: ${tar.stderr || tar.stdout}`);
-    rmSync(tgzPath, { force: true });
     const packageDir = join(rawDir, "package");
     if (!existsSync(packageDir)) throw new Error("tarball has no package/ directory");
     renameSync(packageDir, join(stagingRoot, name));
