@@ -601,7 +601,10 @@ impl Desktop for MacDesktop {
                 };
                 self.perform_ax_action(element, name)?;
             }
-            ActionKind::PressKeys | ActionKind::LongPress | ActionKind::Drag | ActionKind::TypeText => {
+            ActionKind::PressKeys
+            | ActionKind::LongPress
+            | ActionKind::Drag
+            | ActionKind::TypeText => {
                 unreachable!("handled above")
             }
         }

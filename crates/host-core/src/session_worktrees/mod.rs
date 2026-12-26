@@ -14,9 +14,9 @@ pub mod remove;
 mod repo_lock;
 
 #[cfg(test)]
-pub(crate) mod test_support;
-#[cfg(test)]
 mod overview_tests;
+#[cfg(test)]
+pub(crate) mod test_support;
 
 use git::GitError;
 use probe::ProbeError;

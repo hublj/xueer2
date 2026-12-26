@@ -68,7 +68,7 @@
 }
 
 .worktree-overview-row[data-state="root"] .worktree-overview-branch {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .worktree-overview-row[data-state="missing"] {
@@ -77,7 +77,7 @@
 
 .worktree-overview-mark {
   color: var(--ds-text-muted);
-  font-size: 10px;
+  font-size: var(--text-3xs);
 }
 
 .worktree-overview-branch {

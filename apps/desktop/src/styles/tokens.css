@@ -227,6 +227,8 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
+  /* Tint mixed by the custom-backdrop surface overrides in base.css. */
+  --ds-backdrop-tint: #ffffff;
   /* Codex electron-light */
   --ds-bg-primary: #ffffff;
   --ds-settings-rail-bg: #f3f3f3;

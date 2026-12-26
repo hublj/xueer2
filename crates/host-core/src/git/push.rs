@@ -133,7 +133,10 @@ pub fn classify(raw: &str) -> Result<Destination, PushError> {
 
 /// Pull the host out of a URL and rebuild it without the password.
 fn split_url(raw: &str, scheme: &str) -> Result<(String, String), PushError> {
-    let rest = raw.split_once("://").map(|(_, rest)| rest).unwrap_or_default();
+    let rest = raw
+        .split_once("://")
+        .map(|(_, rest)| rest)
+        .unwrap_or_default();
     let (authority, path) = match rest.find('/') {
         Some(index) => (&rest[..index], &rest[index..]),
         None => (rest, ""),
@@ -153,7 +156,10 @@ fn split_url(raw: &str, scheme: &str) -> Result<(String, String), PushError> {
     } else {
         host_port.split(':').next().unwrap_or("")
     };
-    let host = host.trim_start_matches('[').trim_end_matches(']').to_string();
+    let host = host
+        .trim_start_matches('[')
+        .trim_end_matches(']')
+        .to_string();
     if host.is_empty() {
         return Err(PushError::ProtocolNotAllowed);
     }
@@ -187,11 +193,7 @@ fn scp_host(raw: &str) -> Option<String> {
         None => host,
     };
     let host = host.trim_start_matches('[').trim_end_matches(']');
-    if host.is_empty()
-        || host.contains(' ')
-        || host.contains('\t')
-        || host.contains('\\')
-    {
+    if host.is_empty() || host.contains(' ') || host.contains('\t') || host.contains('\\') {
         return None;
     }
     // A single letter is a drive letter, not a host.
@@ -223,12 +225,10 @@ impl Scratch {
         } else {
             dir.join(common).join("objects")
         };
-        let scratch_dir = std::env::temp_dir().join(format!(
-            "xueer-push-{}-{}",
-            std::process::id(),
-            next_id()
-        ));
-        std::fs::create_dir_all(&scratch_dir).map_err(|error| format!("无法创建临时目录：{error}"))?;
+        let scratch_dir =
+            std::env::temp_dir().join(format!("xueer-push-{}-{}", std::process::id(), next_id()));
+        std::fs::create_dir_all(&scratch_dir)
+            .map_err(|error| format!("无法创建临时目录：{error}"))?;
         let init = git
             .run_screened(&scratch_dir, &["init", "-q", "--", "."])
             .await;
@@ -236,7 +236,11 @@ impl Scratch {
             let _ = std::fs::remove_dir_all(&scratch_dir);
             return Err(format!("无法创建临时仓库：{}", describe(error)));
         }
-        let alternates = scratch_dir.join(".git").join("objects").join("info").join("alternates");
+        let alternates = scratch_dir
+            .join(".git")
+            .join("objects")
+            .join("info")
+            .join("alternates");
         if let Some(parent) = alternates.parent() {
             let _ = std::fs::create_dir_all(parent);
         }
@@ -332,7 +336,10 @@ pub fn ref_status(porcelain: &str, reference: &str) -> u8 {
 pub fn describe(error: GitError) -> String {
     match error {
         GitError::Failed { stderr, .. } if !stderr.trim().is_empty() => {
-            format!("git 命令失败：{}", super::secrets::redact_credentials(stderr.trim()))
+            format!(
+                "git 命令失败：{}",
+                super::secrets::redact_credentials(stderr.trim())
+            )
         }
         GitError::Failed { args, status, .. } => {
             format!("git 命令失败（{args}，退出码 {status}）")
@@ -371,16 +378,16 @@ mod tests {
 
     #[test]
     fn local_paths_and_helper_transports_are_refused() {
-        assert_eq!(classify("/tmp/somewhere"), Err(PushError::ProtocolNotAllowed));
+        assert_eq!(
+            classify("/tmp/somewhere"),
+            Err(PushError::ProtocolNotAllowed)
+        );
         assert_eq!(classify("../elsewhere"), Err(PushError::ProtocolNotAllowed));
         assert_eq!(
             classify("ext::sh -c 'evil'"),
             Err(PushError::ProtocolNotAllowed)
         );
-        assert_eq!(
-            classify("fd::7"),
-            Err(PushError::ProtocolNotAllowed)
-        );
+        assert_eq!(classify("fd::7"), Err(PushError::ProtocolNotAllowed));
     }
 
     #[test]
@@ -414,8 +421,7 @@ mod tests {
         // a tab and a human-readable note.
         let porcelain = "To ../remote.git\n*\trefs/heads/push:refs/heads/main\t[new branch]\n";
         assert_eq!(ref_status(porcelain, "refs/heads/main"), b'*');
-        let fast_forward =
-            "To ../remote.git\n e75bce5..1717e48\trefs/heads/push:refs/heads/main\n";
+        let fast_forward = "To ../remote.git\n e75bce5..1717e48\trefs/heads/push:refs/heads/main\n";
         assert_eq!(ref_status(fast_forward, "refs/heads/main"), b' ');
         let rejected = "!\trefs/heads/push:refs/heads/main\trejected\n";
         assert_eq!(ref_status(rejected, "refs/heads/main"), b'!');

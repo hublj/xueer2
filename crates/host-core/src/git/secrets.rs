@@ -156,9 +156,25 @@ fn query_unescape(raw: &str) -> Option<String> {
 
 fn credential_word(part: &[u8]) -> bool {
     const WORDS: &[&[u8]] = &[
-        b"token", b"password", b"passwd", b"pwd", b"secret", b"key", b"auth",
-        b"authorization", b"credential", b"credentials", b"signature", b"sig",
-        b"session", b"cookie", b"bearer", b"jwt", b"apikey", b"access", b"private",
+        b"token",
+        b"password",
+        b"passwd",
+        b"pwd",
+        b"secret",
+        b"key",
+        b"auth",
+        b"authorization",
+        b"credential",
+        b"credentials",
+        b"signature",
+        b"sig",
+        b"session",
+        b"cookie",
+        b"bearer",
+        b"jwt",
+        b"apikey",
+        b"access",
+        b"private",
     ];
     WORDS.iter().any(|word| part.eq_ignore_ascii_case(word))
 }
@@ -193,7 +209,9 @@ fn credential_key(raw: &str) -> bool {
         if b.is_ascii_uppercase()
             && i > 0
             && (bytes[i - 1].is_ascii_lowercase()
-                || bytes.get(i + 1).is_some_and(|next| next.is_ascii_lowercase()))
+                || bytes
+                    .get(i + 1)
+                    .is_some_and(|next| next.is_ascii_lowercase()))
         {
             folded[len] = b' ';
             len += 1;
@@ -224,7 +242,9 @@ fn credential_key(raw: &str) -> bool {
 /// blocked ordinary lines such as `key={entry.id}`, `session_id: &str`,
 /// `sessionId={sessionId}` and `const SIGNATURE = [137, 80, 78, 71]`.
 fn credential_literal(raw: &str, quoted: bool) -> bool {
-    let value = raw.trim().trim_matches(|c| c == '\'' || c == '"' || c == '`');
+    let value = raw
+        .trim()
+        .trim_matches(|c| c == '\'' || c == '"' || c == '`');
     if value.len() < 6 {
         return false;
     }
@@ -233,8 +253,23 @@ fn credential_literal(raw: &str, quoted: bool) -> bool {
         return false;
     }
     const NOT_SECRET: &[&str] = &[
-        "none", "null", "nil", "true", "false", "undefined", "nan", "str", "string",
-        "number", "bool", "boolean", "unknown", "any", "vec", "option", "default",
+        "none",
+        "null",
+        "nil",
+        "true",
+        "false",
+        "undefined",
+        "nan",
+        "str",
+        "string",
+        "number",
+        "bool",
+        "boolean",
+        "unknown",
+        "any",
+        "vec",
+        "option",
+        "default",
     ];
     if NOT_SECRET.contains(&value.to_ascii_lowercase().as_str()) {
         return false;
@@ -278,7 +313,10 @@ fn credential_literal(raw: &str, quoted: bool) -> bool {
     if value.contains('.') || value.contains("::") {
         return false;
     }
-    if value.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+    if value
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || b == b'_')
+    {
         let has_digit = value.bytes().any(|b| b.is_ascii_digit());
         let has_alpha = value.bytes().any(|b| b.is_ascii_alphabetic());
         // An identifier mixing letters and digits looks like a short secret
@@ -338,7 +376,14 @@ fn authorization_key(key: &str) -> bool {
 
 fn authorization_scheme(s: &str) -> bool {
     [
-        "bearer", "basic", "digest", "negotiate", "ntlm", "token", "bot", "apikey",
+        "bearer",
+        "basic",
+        "digest",
+        "negotiate",
+        "ntlm",
+        "token",
+        "bot",
+        "apikey",
     ]
     .iter()
     .any(|scheme| s.eq_ignore_ascii_case(scheme))
@@ -567,8 +612,17 @@ fn url_user_info(bytes: &[u8], at: usize) -> Option<(usize, usize)> {
     if let Some(colon) = userinfo.iter().position(|&b| b == b':') {
         let password = userinfo[colon + 1..].to_ascii_lowercase();
         const PLACEHOLDERS: &[&[u8]] = &[
-            b"secret", b"password", b"passwd", b"pwd", b"token", b"xxx", b"***",
-            b"[redacted]", b"<redacted>", b"pass", b"example",
+            b"secret",
+            b"password",
+            b"passwd",
+            b"pwd",
+            b"token",
+            b"xxx",
+            b"***",
+            b"[redacted]",
+            b"<redacted>",
+            b"pass",
+            b"example",
         ];
         if PLACEHOLDERS.iter().any(|word| password == *word) {
             return None;
@@ -969,8 +1023,18 @@ const END_CHUNK: &str = "-----END ";
 
 fn context_keyword_end(bytes: &[u8], at: usize) -> Option<usize> {
     const WORDS: &[&[u8]] = &[
-        b"api key", b"api_key", b"api-key", b"apikey", b"access key", b"access_key",
-        b"access-key", b"accesskey", b"secret", b"token", b"authorization", b"bearer",
+        b"api key",
+        b"api_key",
+        b"api-key",
+        b"apikey",
+        b"access key",
+        b"access_key",
+        b"access-key",
+        b"accesskey",
+        b"secret",
+        b"token",
+        b"authorization",
+        b"bearer",
         b"credential",
     ];
     if !at_word_boundary(bytes, at, at) {
@@ -978,7 +1042,10 @@ fn context_keyword_end(bytes: &[u8], at: usize) -> Option<usize> {
     }
     let mut end = None;
     for word in WORDS {
-        if bytes.get(at..at + word.len()).map_or(false, |s| ascii_eq(s, word)) {
+        if bytes
+            .get(at..at + word.len())
+            .map_or(false, |s| ascii_eq(s, word))
+        {
             end = Some(at + word.len());
             break;
         }
@@ -1192,10 +1259,7 @@ fn project_endpoint(raw: &str) -> String {
 fn endpoint(bytes: &[u8], at: usize) -> Option<(usize, usize)> {
     let start = scheme_end(bytes, at)?;
     let mut end = start;
-    while end < bytes.len()
-        && !ascii_space(bytes[end])
-        && !matches!(bytes[end], b'<' | b'>')
-    {
+    while end < bytes.len() && !ascii_space(bytes[end]) && !matches!(bytes[end], b'<' | b'>') {
         end += 1;
     }
     if end == start {
@@ -1361,7 +1425,8 @@ mod tests {
     fn pem_private_key_block_is_masked() {
         // PEM 私钥块：头尾保留，base64 载荷整段替换。
         let body = "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQD1234567890";
-        let block = format!("-----BEGIN RSA PRIVATE KEY-----\n{body}\n-----END RSA PRIVATE KEY-----\n");
+        let block =
+            format!("-----BEGIN RSA PRIVATE KEY-----\n{body}\n-----END RSA PRIVATE KEY-----\n");
         assert!(contains_secret(&block));
         let got = redact(&block);
         assert!(!got.contains(body));

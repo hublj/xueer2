@@ -12,9 +12,7 @@ fn file_path(data_dir: &Path) -> PathBuf {
 }
 
 fn validate_map(data: &Value) -> Result<()> {
-    let obj = data
-        .as_object()
-        .ok_or_else(|| anyhow!("必须是对象"))?;
+    let obj = data.as_object().ok_or_else(|| anyhow!("必须是对象"))?;
     for (k, v) in obj {
         if !regex_hits(k) {
             return Err(anyhow!("key 必须是 YYYY-MM-DD 格式，got {k}"));
@@ -47,8 +45,8 @@ pub(crate) fn read_map(data_dir: &Path) -> Result<Value> {
     let path = file_path(data_dir);
     let raw = std::fs::read_to_string(&path)
         .map_err(|e| anyhow!("读取 holidays-override.json 失败: {e}"))?;
-    let data: Value = serde_json::from_str(&raw)
-        .map_err(|e| anyhow!("holidays-override.json 解析失败: {e}"))?;
+    let data: Value =
+        serde_json::from_str(&raw).map_err(|e| anyhow!("holidays-override.json 解析失败: {e}"))?;
     validate_map(&data)?;
     Ok(data)
 }

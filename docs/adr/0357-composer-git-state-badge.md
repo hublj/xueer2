@@ -1,4 +1,4 @@
-# ADR 0035: Composer Git state badge
+# ADR 0357: Composer Git state badge
 
 - Status: Accepted
 - Date: 2026-11-25

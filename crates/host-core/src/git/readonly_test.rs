@@ -22,7 +22,10 @@ fn pure_readers_are_allowed() {
 #[test]
 fn single_key_config_reads_are_allowed() {
     // 只读：读取单个普通配置项。
-    assert!(call("git config --get user.name"), "git config --get user.name");
+    assert!(
+        call("git config --get user.name"),
+        "git config --get user.name"
+    );
     // 只读：读取单个远端 URL，仍然只有一个 key。
     assert!(
         call("git config --get-all remote.origin.url"),
@@ -40,7 +43,10 @@ fn branch_listing_forms_are_allowed() {
     // 只读：`-l` 明确要求列出分支。
     assert!(call("git branch -l"), "git branch -l");
     // 只读：`--show-current` 只回显当前分支名。
-    assert!(call("git branch --show-current"), "git branch --show-current");
+    assert!(
+        call("git branch --show-current"),
+        "git branch --show-current"
+    );
     // 只读：带列出模式的过滤条件仍然不创建分支。
     assert!(
         call("git branch -a --contains abc123"),
@@ -58,13 +64,19 @@ fn remote_and_stash_reads_are_allowed() {
     // 只读：`git remote -v` 列出远端，且只允许这一个词。
     assert!(call("git remote -v"), "git remote -v");
     // 只读：`get-url` 只回显 URL。
-    assert!(call("git remote get-url origin"), "git remote get-url origin");
+    assert!(
+        call("git remote get-url origin"),
+        "git remote get-url origin"
+    );
     // 只读：列出储藏。
     assert!(call("git stash list"), "git stash list");
     // 只读：查看储藏，不带写出选项。
     assert!(call("git stash show"), "git stash show");
     // 只读：`show -n <remote>` 只探测远端。
-    assert!(call("git remote show -n origin"), "git remote show -n origin");
+    assert!(
+        call("git remote show -n origin"),
+        "git remote show -n origin"
+    );
 }
 
 #[test]
@@ -80,15 +92,24 @@ fn write_commands_are_rejected() {
     // 写操作：只有位置参数且没有列出选项，按创建分支处理。
     assert!(!call("git branch newname"), "git branch newname");
     // 写操作：删除配置。
-    assert!(!call("git config --unset user.name"), "git config --unset user.name");
+    assert!(
+        !call("git config --unset user.name"),
+        "git config --unset user.name"
+    );
     // 写操作：全量列出配置，会把用户级配置整份暴露给模型。
-    assert!(!call("git config --global --list"), "git config --global --list");
+    assert!(
+        !call("git config --global --list"),
+        "git config --global --list"
+    );
     // 写操作：`drop` 会删除储藏。
     assert!(!call("git stash drop"), "git stash drop");
     // 写操作：`clear` 会清空储藏。
     assert!(!call("git stash clear"), "git stash clear");
     // 写操作：新增远端。
-    assert!(!call("git remote add origin url"), "git remote add origin url");
+    assert!(
+        !call("git remote add origin url"),
+        "git remote add origin url"
+    );
     // 写操作：硬重置。
     assert!(!call("git reset --hard"), "git reset --hard");
     // 写操作：丢弃工作区改动。
@@ -195,10 +216,7 @@ fn option_abbreviations_and_mixed_flags_are_classified() {
         "git branch --list -- feat"
     );
     // 写操作：带值的列出选项紧跟位置参数时仍属于列出，不应误伤。
-    assert!(
-        call("git branch --merged main"),
-        "git branch --merged main"
-    );
+    assert!(call("git branch --merged main"), "git branch --merged main");
 }
 
 #[cfg(test)]
@@ -210,7 +228,9 @@ mod hardening_tests {
     #[test]
     fn a_tag_with_a_name_is_not_a_read() {
         assert!(!is_read_only_git_call(&["git", "tag", "v1.0"]));
-        assert!(!is_read_only_git_call(&["git", "tag", "-a", "v1.0", "-m", "msg"]));
+        assert!(!is_read_only_git_call(&[
+            "git", "tag", "-a", "v1.0", "-m", "msg"
+        ]));
     }
 
     /// Listing tags is still allowed; the agent needs to see them.
@@ -226,9 +246,22 @@ mod hardening_tests {
     /// --output=notes.txt` writes the log into the worktree.
     #[test]
     fn a_reader_that_writes_a_file_is_not_a_read() {
-        assert!(!is_read_only_git_call(&["git", "log", "--output=notes.txt"]));
-        assert!(!is_read_only_git_call(&["git", "log", "--output", "notes.txt"]));
-        assert!(!is_read_only_git_call(&["git", "diff", "--output=patch.diff"]));
+        assert!(!is_read_only_git_call(&[
+            "git",
+            "log",
+            "--output=notes.txt"
+        ]));
+        assert!(!is_read_only_git_call(&[
+            "git",
+            "log",
+            "--output",
+            "notes.txt"
+        ]));
+        assert!(!is_read_only_git_call(&[
+            "git",
+            "diff",
+            "--output=patch.diff"
+        ]));
         assert!(!is_read_only_git_call(&["git", "diff", "-o", "patch.diff"]));
     }
 

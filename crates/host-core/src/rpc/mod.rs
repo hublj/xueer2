@@ -3,8 +3,8 @@ mod background_jobs;
 mod computer_rpc;
 mod config_sync_rpc;
 mod file_batches;
-mod git_rpc;
 mod gen_ui;
+mod git_rpc;
 mod market_browse_rpc;
 mod modes_rpc;
 mod plugin_reviews_rpc;
@@ -27,13 +27,13 @@ mod session_mode_create_tests;
 mod session_mode_migration_tests;
 
 #[cfg(test)]
+mod bash_review_rpc_tests;
+#[cfg(test)]
 mod market_browse_rpc_tests;
 #[cfg(test)]
 mod plugin_reviews_rpc_tests;
 #[cfg(test)]
 mod review_rpc_tests;
-#[cfg(test)]
-mod bash_review_rpc_tests;
 #[cfg(test)]
 mod visualization_tests;
 
@@ -52,13 +52,13 @@ use crate::agent_capabilities::CapabilityLevel;
 use crate::artifacts;
 use crate::audit;
 use crate::background_tasks;
+use crate::bash_review;
 use crate::notifications;
 use crate::permissions::{PermissionDecision, PermissionEvaluationParams, PermissionManager};
 use crate::plans;
 use crate::plugin_sessions;
 use crate::plugin_usage;
 use crate::providers::{self, DiscoveredModelInput, ProviderCreateInput, ProviderUpdateInput};
-use crate::bash_review;
 use crate::review;
 use crate::scratch;
 use crate::sessions::{self, UiMessage};
@@ -1212,7 +1212,11 @@ fn validate_settings_value(value: &Value) -> Result<(), JsonRpcError> {
             }
             if let Some(preset_key) = provider.get("presetKey").filter(|v| !v.is_null()) {
                 if !preset_key.as_str().is_some_and(|s| s.len() <= 64) {
-                    return Err(rpc_err(1002, "invalid image provider preset", "INVALID_PARAMS"));
+                    return Err(rpc_err(
+                        1002,
+                        "invalid image provider preset",
+                        "INVALID_PARAMS",
+                    ));
                 }
             }
             let Some(models) = provider.get("models").and_then(Value::as_array) else {
@@ -4484,9 +4488,7 @@ async fn handle_request(
         }
 
         // Decorative, read-only git state for the composer badge.
-        method if method.starts_with("git.") => {
-            git_rpc::handle(&state, method, params).await
-        }
+        method if method.starts_with("git.") => git_rpc::handle(&state, method, params).await,
 
         method if method.starts_with("worktree.") => {
             worktree_rpc::handle(&state, method, params).await
@@ -11989,7 +11991,11 @@ mod image_generation_settings_tests {
             "baseUrl": "https://token.sensenova.cn/v1",
             "models": ["sensenova-u1.5-lite"]
         }]});
-        for value in [json!({"imageProviders": null}), json!({"imageProviders": []}), valid.clone()] {
+        for value in [
+            json!({"imageProviders": null}),
+            json!({"imageProviders": []}),
+            valid.clone(),
+        ] {
             assert!(validate_settings_value(&value).is_ok(), "{value}");
         }
         let mut too_many = Vec::new();

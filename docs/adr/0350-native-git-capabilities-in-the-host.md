@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-11-25
-- Relates to: [ADR 0017](0017-remove-composer-workspace-context-rail.md), [ADR 0035](0035-composer-git-state-badge.md), ADR 0329 (worktree isolation)
+- Relates to: [ADR 0017](0017-remove-composer-workspace-context-rail.md), [ADR 0357](0357-composer-git-state-badge.md), ADR 0329 (worktree isolation)
 
 ## Context
 

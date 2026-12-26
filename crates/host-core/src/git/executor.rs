@@ -164,11 +164,7 @@ impl HardenedGit {
     }
 
     /// Run git with full hardening and keep the exit status.
-    pub async fn output_screened(
-        &self,
-        dir: &Path,
-        args: &[&str],
-    ) -> Result<GitOutput, GitError> {
+    pub async fn output_screened(&self, dir: &Path, args: &[&str]) -> Result<GitOutput, GitError> {
         let screened = self.screen(args)?;
         let refs: Vec<&str> = screened.iter().map(String::as_str).collect();
         let output = self.runner.output(dir, &refs).await?;
@@ -527,7 +523,10 @@ mod tests {
 
     #[test]
     fn the_subcommand_is_found_past_a_global_option() {
-        assert_eq!(subcommand_index(&["--git-dir", "/tmp/x", "status"]), Some(2));
+        assert_eq!(
+            subcommand_index(&["--git-dir", "/tmp/x", "status"]),
+            Some(2)
+        );
         assert_eq!(subcommand_index(&["-C", "/tmp/x", "status"]), Some(2));
         assert_eq!(subcommand_index(&["status"]), Some(0));
         assert_eq!(subcommand_index(&["--git-dir=/tmp/x", "status"]), Some(1));

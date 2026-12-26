@@ -48,7 +48,10 @@ pub fn resolve_dir(workspace: Option<&Path>, args: &Value) -> Result<PathBuf, St
 fn git_failure(error: GitError) -> String {
     match error {
         GitError::Failed { stderr, .. } if !stderr.trim().is_empty() => {
-            format!("git 命令失败：{}", secrets::redact_credentials(stderr.trim()))
+            format!(
+                "git 命令失败：{}",
+                secrets::redact_credentials(stderr.trim())
+            )
         }
         GitError::Failed { args, status, .. } => {
             format!("git 命令失败（{args}，退出码 {status}）")
@@ -60,7 +63,10 @@ fn git_failure(error: GitError) -> String {
 }
 
 fn rejected(output: &GitOutput) -> String {
-    format!("git 命令失败：{}", secrets::redact_credentials(output.stderr.trim()))
+    format!(
+        "git 命令失败：{}",
+        secrets::redact_credentials(output.stderr.trim())
+    )
 }
 
 async fn is_repository(git: &HardenedGit, dir: &Path) -> Result<bool, String> {
@@ -81,10 +87,7 @@ async fn require_repository(git: &HardenedGit, dir: &Path) -> Result<(), String>
 
 async fn head_commit(git: &HardenedGit, dir: &Path) -> Result<String, String> {
     let output = git
-        .output_screened(
-            dir,
-            &["rev-parse", "--verify", "--quiet", "HEAD^{commit}"],
-        )
+        .output_screened(dir, &["rev-parse", "--verify", "--quiet", "HEAD^{commit}"])
         .await
         .map_err(git_failure)?;
     Ok(if output.success() {
@@ -147,11 +150,7 @@ fn optional_files(args: &Value) -> Result<Vec<String>, String> {
 /// emits the original path as a second field. Counting the two columns
 /// separately keeps staged and unstaged numbers honest for partially staged
 /// files.
-pub async fn git_status(
-    git: &HardenedGit,
-    dir: &Path,
-    args: &Value,
-) -> Result<Value, String> {
+pub async fn git_status(git: &HardenedGit, dir: &Path, args: &Value) -> Result<Value, String> {
     let _ = args;
     if !is_repository(git, dir).await? {
         return Ok(json!({ "isRepository": false }));
@@ -159,10 +158,7 @@ pub async fn git_status(
 
     let head = head_commit(git, dir).await?;
     let branch = git
-        .output_screened(
-            dir,
-            &["symbolic-ref", "--quiet", "--short", "HEAD"],
-        )
+        .output_screened(dir, &["symbolic-ref", "--quiet", "--short", "HEAD"])
         .await
         .map_err(git_failure)?;
     let branch = if branch.success() {
@@ -231,16 +227,14 @@ pub async fn git_status(
     }))
 }
 
-pub async fn git_init(
-    git: &HardenedGit,
-    dir: &Path,
-    args: &Value,
-) -> Result<Value, String> {
+pub async fn git_init(git: &HardenedGit, dir: &Path, args: &Value) -> Result<Value, String> {
     let _ = args;
     if is_repository(git, dir).await? {
         return Ok(json!({ "initialized": false, "alreadyRepository": true }));
     }
-    git.run_screened(dir, &["init"]).await.map_err(git_failure)?;
+    git.run_screened(dir, &["init"])
+        .await
+        .map_err(git_failure)?;
     let toplevel = git
         .run_screened(dir, &["rev-parse", "--show-toplevel"])
         .await
@@ -251,11 +245,7 @@ pub async fn git_init(
     }))
 }
 
-pub async fn git_add(
-    git: &HardenedGit,
-    dir: &Path,
-    args: &Value,
-) -> Result<Value, String> {
+pub async fn git_add(git: &HardenedGit, dir: &Path, args: &Value) -> Result<Value, String> {
     require_repository(git, dir).await?;
     let files = requested_files(args)?;
     // `--` keeps a file that looks like an option from becoming one.
@@ -325,11 +315,7 @@ fn snippet(text: &str, limit: usize) -> String {
 /// Freeze the index, screen the resulting tree, then move HEAD with a
 /// compare-and-swap. A changed fingerprint means somebody else wrote to the
 /// index or HEAD while the gate was running, so the commit is abandoned.
-pub async fn git_commit(
-    git: &HardenedGit,
-    dir: &Path,
-    args: &Value,
-) -> Result<Value, String> {
+pub async fn git_commit(git: &HardenedGit, dir: &Path, args: &Value) -> Result<Value, String> {
     require_repository(git, dir).await?;
     let message = args
         .get("message")
@@ -449,11 +435,7 @@ pub async fn git_commit(
     }))
 }
 
-pub async fn git_log(
-    git: &HardenedGit,
-    dir: &Path,
-    args: &Value,
-) -> Result<Value, String> {
+pub async fn git_log(git: &HardenedGit, dir: &Path, args: &Value) -> Result<Value, String> {
     require_repository(git, dir).await?;
     let limit = args
         .get("limit")
@@ -464,12 +446,7 @@ pub async fn git_log(
     let output = git
         .output_screened(
             dir,
-            &[
-                "log",
-                &max_count,
-                "--format=%H%x00%an%x00%at%x00%s",
-                "-z",
-            ],
+            &["log", &max_count, "--format=%H%x00%an%x00%at%x00%s", "-z"],
         )
         .await
         .map_err(git_failure)?;
@@ -497,11 +474,7 @@ fn char_boundary(text: &str, mut at: usize) -> usize {
     at
 }
 
-pub async fn git_diff(
-    git: &HardenedGit,
-    dir: &Path,
-    args: &Value,
-) -> Result<Value, String> {
+pub async fn git_diff(git: &HardenedGit, dir: &Path, args: &Value) -> Result<Value, String> {
     require_repository(git, dir).await?;
     let staged = args.get("staged").and_then(Value::as_bool).unwrap_or(false);
     let max_bytes = args
@@ -538,11 +511,7 @@ pub async fn git_diff(
 /// Record a stash commit under `refs/xueer/checkpoints/...` so git gc cannot
 /// drop it. A ref, unlike a bare hash in a chat transcript, keeps the
 /// checkpoint reachable for as long as the user wants it.
-pub async fn git_checkpoint(
-    git: &HardenedGit,
-    dir: &Path,
-    args: &Value,
-) -> Result<Value, String> {
+pub async fn git_checkpoint(git: &HardenedGit, dir: &Path, args: &Value) -> Result<Value, String> {
     require_repository(git, dir).await?;
     let raw_label = args.get("label").and_then(Value::as_str).unwrap_or("auto");
     let label: String = raw_label
@@ -596,11 +565,7 @@ pub async fn git_checkpoint(
 /// a stash commit (which changes neither the index nor the working files).
 /// Untracked files are never part of a stash, but `reset --hard` also leaves
 /// them alone, so nothing outside the index is lost by this operation.
-pub async fn git_rollback(
-    git: &HardenedGit,
-    dir: &Path,
-    args: &Value,
-) -> Result<Value, String> {
+pub async fn git_rollback(git: &HardenedGit, dir: &Path, args: &Value) -> Result<Value, String> {
     require_repository(git, dir).await?;
     let checkpoint = args
         .get("checkpoint")
@@ -720,7 +685,10 @@ async fn read_push_plan(
 
     let remote = config_value(git, dir, &format!("branch.{branch}.remote")).await?;
     let merge = config_value(git, dir, &format!("branch.{branch}.merge")).await?;
-    let upstream = merge.strip_prefix("refs/heads/").unwrap_or_default().to_string();
+    let upstream = merge
+        .strip_prefix("refs/heads/")
+        .unwrap_or_default()
+        .to_string();
     if remote.is_empty() || remote == "." || merge.is_empty() || upstream.is_empty() {
         return Err(PushError::NoUpstream.to_string());
     }
@@ -734,7 +702,15 @@ async fn read_push_plan(
     }
 
     let head = git
-        .run_screened(dir, &["rev-parse", "--verify", "--quiet", &format!("refs/heads/{branch}")])
+        .run_screened(
+            dir,
+            &[
+                "rev-parse",
+                "--verify",
+                "--quiet",
+                &format!("refs/heads/{branch}"),
+            ],
+        )
         .await
         .map_err(git_failure)?
         .trim()
@@ -743,8 +719,8 @@ async fn read_push_plan(
         return Err(PushError::DetachedHead.to_string());
     }
 
-    let destination = super::push::classify_with(&raw, allowed_schemes)
-        .map_err(|error| error.to_string())?;
+    let destination =
+        super::push::classify_with(&raw, allowed_schemes).map_err(|error| error.to_string())?;
 
     let ahead = git
         .run_screened(
@@ -810,11 +786,7 @@ async fn config_value(git: &HardenedGit, dir: &Path, key: &str) -> Result<String
 /// preview is refused rather than pushed. The push itself runs from a scratch
 /// repository so the real repository's credential helper, ssh command and
 /// hooks are not in effect. It names exactly one ref and never forces.
-pub async fn git_push(
-    git: &HardenedGit,
-    dir: &Path,
-    _args: &Value,
-) -> Result<Value, String> {
+pub async fn git_push(git: &HardenedGit, dir: &Path, _args: &Value) -> Result<Value, String> {
     git_push_with_schemes(git, dir, &["https", "ssh", "git"]).await
 }
 
@@ -872,7 +844,10 @@ pub async fn git_push_with_schemes(
                 ("GIT_ASKPASS", askpass.program.to_string_lossy().to_string()),
                 ("SSH_ASKPASS", askpass.program.to_string_lossy().to_string()),
                 ("SSH_ASKPASS_REQUIRE", "force".to_string()),
-                ("XUEER_ASKPASS_MARK", askpass.marker.to_string_lossy().to_string()),
+                (
+                    "XUEER_ASKPASS_MARK",
+                    askpass.marker.to_string_lossy().to_string(),
+                ),
             ],
             &["push", "--porcelain", "--", &raw, &refspec],
         )
@@ -919,10 +894,7 @@ fn describe_push(error: crate::session_worktrees::git::GitError) -> String {
 
 /// Tell "the remote wants a credential" from "the push failed" and from "the
 /// remote refused the update".
-fn classify_push_failure(
-    error: crate::session_worktrees::git::GitError,
-    asked: bool,
-) -> String {
+fn classify_push_failure(error: crate::session_worktrees::git::GitError, asked: bool) -> String {
     if asked {
         return PushErrorText::auth_required();
     }
@@ -934,11 +906,7 @@ fn classify_push_failure(
     }
 }
 
-fn classify_push_output(
-    output: super::executor::GitOutput,
-    status: u8,
-    asked: bool,
-) -> String {
+fn classify_push_output(output: super::executor::GitOutput, status: u8, asked: bool) -> String {
     if asked {
         return PushErrorText::auth_required();
     }

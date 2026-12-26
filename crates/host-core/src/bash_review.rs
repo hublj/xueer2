@@ -53,9 +53,12 @@ pub async fn baseline(git: &GitRunner, root: &Path) -> Option<Baseline> {
     let repo_root = PathBuf::from(repo_root);
     // An unborn HEAD has nothing to diff against; `stash create` would still
     // succeed but the marker would be empty and every later read would fail.
-    git.run(&repo_root, &["rev-parse", "--verify", "--quiet", "HEAD^{commit}"])
-        .await
-        .ok()?;
+    git.run(
+        &repo_root,
+        &["rev-parse", "--verify", "--quiet", "HEAD^{commit}"],
+    )
+    .await
+    .ok()?;
     let marker = git
         .run(&repo_root, &["stash", "create"])
         .await
@@ -117,7 +120,10 @@ pub async fn collect(
             continue;
         }
         let before = git
-            .run(repo_root, &["show", &format!("{}:{}", baseline.marker, path)])
+            .run(
+                repo_root,
+                &["show", &format!("{}:{}", baseline.marker, path)],
+            )
             .await
             .ok()
             // git stores LF; the working tree may not. Normalising both sides

@@ -470,7 +470,7 @@
   max-width: 100%;
   padding: 2px 6px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-2xs);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -491,7 +491,7 @@
 }
 
 .composer-wallet-bar-item strong {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 
@@ -513,7 +513,7 @@
 }
 
 .composer-wallet-money {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 /* 余额低于 ¥1：整行呼吸式闪红，提醒赶紧充值，但不用刺眼的高频闪烁。 */
@@ -530,7 +530,7 @@
 
 .composer-wallet-row.is-critical .composer-wallet-bar {
   color: #f85149;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   animation: composer-wallet-alert 1.6s ease-in-out infinite;
 }
 
@@ -606,7 +606,7 @@
   margin: 10px 0 0;
   font-size: var(--text-xs, 11px);
   opacity: 0.72;
-  line-height: 1.5;
+  line-height: var(--leading-relaxed);
 }
 
 .composer-wallet-rates {
@@ -622,7 +622,7 @@
 }
 .composer-wallet-rate.is-active {
   opacity: 1;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 .composer-wallet-rate-label {
   color: var(--text-muted);
@@ -639,7 +639,7 @@
   min-width: 0;
   padding: 4px 8px;
   border: 1px solid var(--ds-border-default);
-  border-radius: 6px;
+  border-radius: var(--radius-2xs);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -648,7 +648,7 @@
 .composer-wallet-balance-save {
   padding: 4px 10px;
   border: 1px solid var(--ds-border-default);
-  border-radius: 6px;
+  border-radius: var(--radius-2xs);
   background: transparent;
   color: inherit;
   font: inherit;

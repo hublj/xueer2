@@ -48,6 +48,8 @@
 - [computer-use.md](03-runtime/computer-use.md)
 - [21-image-generation.md](03-runtime/21-image-generation.md)
 - [22-config-sync.md](03-runtime/22-config-sync.md)
+- [23-read-aloud.md](03-runtime/23-read-aloud.md)
+- [computer-control-v2.md](03-runtime/computer-control-v2.md)
 - [svg-attachment-input.md](03-runtime/svg-attachment-input.md)
 
 ## 4. UX
@@ -88,6 +90,7 @@
 - [06-release-runbook.md](06-delivery/06-release-runbook.md)
 - [plugin-reviews-test-plan.md](06-delivery/plugin-reviews-test-plan.md)
 - [07-remote-control-rollout.md](06-delivery/07-remote-control-rollout.md)
+- [08-human-acceptance.md](06-delivery/08-human-acceptance.md)
 
 ## 7. Plugins
 - [README.md](07-plugins/README.md)

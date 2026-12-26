@@ -148,10 +148,7 @@ async fn dirty_count(git: &GitRunner, path: &Path) -> u32 {
         )
         .await
     {
-        Ok(output) => output
-            .split('\0')
-            .filter(|entry| entry.len() > 3)
-            .count() as u32,
+        Ok(output) => output.split('\0').filter(|entry| entry.len() > 3).count() as u32,
         // A checkout git can no longer read is reported as clean here; the
         // missing flag already carries the real problem.
         Err(_) => 0,

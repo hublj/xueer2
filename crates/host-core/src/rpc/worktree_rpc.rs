@@ -145,7 +145,8 @@ pub(super) async fn handle(
             let state = crate::session_worktrees::overview::overview(&git, path)
                 .await
                 .map_err(|error| rpc_err(1000, error.to_string(), "INTERNAL"))?;
-            serde_json::to_value(state).map_err(|error| rpc_err(1000, error.to_string(), "INTERNAL"))
+            serde_json::to_value(state)
+                .map_err(|error| rpc_err(1000, error.to_string(), "INTERNAL"))
         }
         "worktree.pendingWork" => {
             let session_id = str_param(&params, "sessionId")?;

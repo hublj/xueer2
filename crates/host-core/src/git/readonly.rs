@@ -8,9 +8,25 @@
 // Listing subcommands have no write form at all. The set is a whitelist: a
 // newly added subcommand stays blocked until somebody proves it only reads.
 const READ_ONLY_PREFIXES: &[&str] = &[
-    "log", "status", "diff", "show", "blame", "grep", "ls-files", "ls-tree", "rev-parse",
-    "rev-list", "describe", "reflog", "shortlog", "whatchanged", "cherry", "cat-file",
-    "for-each-ref", "name-rev", "merge-base",
+    "log",
+    "status",
+    "diff",
+    "show",
+    "blame",
+    "grep",
+    "ls-files",
+    "ls-tree",
+    "rev-parse",
+    "rev-list",
+    "describe",
+    "reflog",
+    "shortlog",
+    "whatchanged",
+    "cherry",
+    "cat-file",
+    "for-each-ref",
+    "name-rev",
+    "merge-base",
 ];
 
 // `git tag` creates a tag when it is given a name, so it is not a reader.
@@ -138,9 +154,9 @@ pub fn is_read_only_git_call(fields: &[&str]) -> bool {
 /// is the short spelling for the same thing on the commands that have it.
 fn writes_no_file(args: &[&str]) -> bool {
     !args.iter().any(|arg| {
-        FILE_WRITING_OPTIONS.iter().any(|option| {
-            *arg == *option || arg.starts_with(&format!("{option}="))
-        })
+        FILE_WRITING_OPTIONS
+            .iter()
+            .any(|option| *arg == *option || arg.starts_with(&format!("{option}=")))
     })
 }
 
@@ -206,7 +222,10 @@ fn branch_lists(args: &[&str]) -> bool {
             i += 1;
             continue;
         }
-        if !BRANCH_VALUED_PREFIXES.iter().any(|prefix| arg.starts_with(prefix)) {
+        if !BRANCH_VALUED_PREFIXES
+            .iter()
+            .any(|prefix| arg.starts_with(prefix))
+        {
             return false;
         }
         i += 1;
@@ -219,9 +238,7 @@ fn remote_reads(args: &[&str]) -> bool {
     match args.first().copied() {
         None => true,
         Some("-v" | "--verbose") => args.len() == 1,
-        Some("show") => {
-            args.len() > 2 && args[1] == "-n" && operands_only(&args[2..], &[])
-        }
+        Some("show") => args.len() > 2 && args[1] == "-n" && operands_only(&args[2..], &[]),
         Some("get-url") => operands_only(&args[1..], &["--all", "--push"]),
         _ => false,
     }

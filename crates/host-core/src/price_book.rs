@@ -32,9 +32,7 @@ fn file_path(data_dir: &Path) -> PathBuf {
 pub(crate) fn validate_book(rows: &[Value]) -> Result<Vec<ModelPriceRow>> {
     let mut out = Vec::with_capacity(rows.len());
     for row in rows {
-        let obj = row
-            .as_object()
-            .ok_or_else(|| anyhow!("每一行必须是对象"))?;
+        let obj = row.as_object().ok_or_else(|| anyhow!("每一行必须是对象"))?;
         let match_ = obj
             .get("match")
             .and_then(Value::as_str)
@@ -76,10 +74,10 @@ pub(crate) fn validate_book(rows: &[Value]) -> Result<Vec<ModelPriceRow>> {
 
 pub(crate) fn read_book(data_dir: &Path) -> Result<Vec<ModelPriceRow>> {
     let path = file_path(data_dir);
-    let raw = std::fs::read_to_string(&path)
-        .map_err(|e| anyhow!("读取 model-prices.json 失败: {e}"))?;
-    let rows: Vec<Value> = serde_json::from_str(&raw)
-        .map_err(|e| anyhow!("model-prices.json 解析失败: {e}"))?;
+    let raw =
+        std::fs::read_to_string(&path).map_err(|e| anyhow!("读取 model-prices.json 失败: {e}"))?;
+    let rows: Vec<Value> =
+        serde_json::from_str(&raw).map_err(|e| anyhow!("model-prices.json 解析失败: {e}"))?;
     validate_book(&rows)
 }
 
@@ -115,10 +113,7 @@ pub(crate) fn is_tool(name: &str) -> bool {
     name == "ModelPriceBookEdit"
 }
 
-pub(crate) fn execute(
-    data_dir: &Path,
-    args: &Value,
-) -> Result<Value> {
+pub(crate) fn execute(data_dir: &Path, args: &Value) -> Result<Value> {
     let action = args
         .get("action")
         .and_then(Value::as_str)

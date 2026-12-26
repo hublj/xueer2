@@ -78,7 +78,14 @@ async fn a_repository_reports_the_checkout_the_project_opens() {
     let sibling = dir.path().join("second checkout");
     run_git(
         &root,
-        &["worktree", "add", "-q", "-b", "feat/second", sibling.to_str().unwrap()],
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "-b",
+            "feat/second",
+            sibling.to_str().unwrap(),
+        ],
     );
     std::fs::write(sibling.join("b.txt"), "dirty\n").unwrap();
 
@@ -100,7 +107,10 @@ async fn a_repository_reports_the_checkout_the_project_opens() {
         .expect("the sibling checkout is listed too");
     assert_eq!(other.branch.as_deref(), Some("feat/second"));
     assert_eq!(other.dirty_count, 1, "its uncommitted file is counted");
-    assert!(other.path.contains("second checkout"), "spaces survive the round trip");
+    assert!(
+        other.path.contains("second checkout"),
+        "spaces survive the round trip"
+    );
     assert!(!other.missing);
 }
 

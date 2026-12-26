@@ -8,9 +8,8 @@ use serde_json::{json, Value};
 
 use super::executor::HardenedGit;
 use super::tools::{
-    git_add, git_checkpoint, git_commit, git_diff, git_init, git_log, git_push,
-    git_push_preview, git_push_preview_with_schemes, git_push_with_schemes, git_rollback,
-    git_status,
+    git_add, git_checkpoint, git_commit, git_diff, git_init, git_log, git_push, git_push_preview,
+    git_push_preview_with_schemes, git_push_with_schemes, git_rollback, git_status,
 };
 use crate::session_worktrees::test_support::init_repo;
 
@@ -24,14 +23,8 @@ async fn dispatch_reaches_the_tool_through_the_blocking_pool() {
     let repo = init_repo(dir.path());
     // This is the same entry point the `tools.execute` RPC uses, so it also
     // proves the async git body can be driven from a blocking-pool thread.
-    let result = crate::tools::execute_tool(
-        Some(&repo),
-        None,
-        "GitStatus",
-        &json!({}),
-        5_000,
-    )
-    .await;
+    let result =
+        crate::tools::execute_tool(Some(&repo), None, "GitStatus", &json!({}), 5_000).await;
     assert!(result.ok, "dispatch failed: {:?}", result.content);
     assert_eq!(result.content["isRepository"], true);
 }
@@ -116,9 +109,12 @@ async fn first_commit_uses_the_empty_tree_base_and_zero_old_hash() {
     git.run_screened(dir.path(), &["config", "user.name", "Xueer Test"])
         .await
         .unwrap();
-    git.run_screened(dir.path(), &["config", "user.email", "xueer-test@example.invalid"])
-        .await
-        .unwrap();
+    git.run_screened(
+        dir.path(),
+        &["config", "user.email", "xueer-test@example.invalid"],
+    )
+    .await
+    .unwrap();
     std::fs::write(dir.path().join("first.txt"), "first\n").unwrap();
 
     let value = git_commit(
@@ -130,7 +126,10 @@ async fn first_commit_uses_the_empty_tree_base_and_zero_old_hash() {
     .unwrap();
     assert_eq!(value["subject"], "initial");
     assert_eq!(value["files"][0], "first.txt");
-    assert_eq!(git_log(&git, dir.path(), &no_args()).await.unwrap()["entries"][0]["subject"], "initial");
+    assert_eq!(
+        git_log(&git, dir.path(), &no_args()).await.unwrap()["entries"][0]["subject"],
+        "initial"
+    );
 }
 
 #[tokio::test]
@@ -151,13 +150,9 @@ async fn commit_gate_blocks_secret_content_and_sensitive_file_names() {
     let other = tempfile::tempdir().unwrap();
     let repo = init_repo(other.path());
     std::fs::write(repo.join(".env"), "TOKEN=abcdef\n").unwrap();
-    let error = git_commit(
-        &git,
-        &repo,
-        &json!({ "message": "bad", "files": [".env"] }),
-    )
-    .await
-    .unwrap_err();
+    let error = git_commit(&git, &repo, &json!({ "message": "bad", "files": [".env"] }))
+        .await
+        .unwrap_err();
     assert!(error.contains("已阻止提交"), "{error}");
 }
 
@@ -183,7 +178,11 @@ async fn commit_gate_allows_ordinary_code_and_names_the_offending_line() {
     assert_eq!(value["subject"], "ordinary code");
 
     // 真密钥仍然要拦，并且报错要指出文件与行号。
-    std::fs::write(repo.join("config.rs"), "const API_KEY: &str = \"\";\nconst DB: &str = \"DB_PASSWORD=hunter2\";\n").unwrap();
+    std::fs::write(
+        repo.join("config.rs"),
+        "const API_KEY: &str = \"\";\nconst DB: &str = \"DB_PASSWORD=hunter2\";\n",
+    )
+    .unwrap();
     let error = git_commit(
         &git,
         &repo,
@@ -218,7 +217,10 @@ async fn commit_gate_skips_the_allowlisted_certificate_fixtures() {
     )
     .await
     .unwrap_or_else(|error| panic!("测试证书被误拦：{error}"));
-    assert_eq!(value["files"][0], "scripts/e2e/fixtures/certificates/localhost-key.pem");
+    assert_eq!(
+        value["files"][0],
+        "scripts/e2e/fixtures/certificates/localhost-key.pem"
+    );
 }
 
 #[tokio::test]
@@ -283,7 +285,10 @@ async fn checkpoint_and_rollback_save_the_dirty_worktree() {
     assert_eq!(checkpoint["hasChanges"], true);
     assert_eq!(checkpoint["label"], "before-edit");
     let reference = checkpoint["ref"].as_str().unwrap();
-    assert!(reference.starts_with("refs/xueer/checkpoints/"), "{reference}");
+    assert!(
+        reference.starts_with("refs/xueer/checkpoints/"),
+        "{reference}"
+    );
 
     std::fs::write(repo.join("README.md"), "v2\n").unwrap();
     let rolled = git_rollback(&git, &repo, &json!({ "ref": reference }))
@@ -344,7 +349,9 @@ async fn push_preview_reads_the_plan_without_touching_the_network() {
     set_remote(&repo, &remote);
     let git = HardenedGit::new();
 
-    let value = git_push_preview_with_schemes(&git, &repo, &no_args(), &["file"]).await.unwrap();
+    let value = git_push_preview_with_schemes(&git, &repo, &no_args(), &["file"])
+        .await
+        .unwrap();
     assert_eq!(value["remote"], "origin");
     assert_eq!(value["branch"], "main");
     assert_eq!(value["upstreamBranch"], "main");
@@ -393,7 +400,13 @@ async fn push_sends_the_branch_and_records_the_remote_state() {
 
     // The remote really received the branch and its commits.
     let listing = std::process::Command::new("git")
-        .args(["--git-dir", remote.to_str().unwrap(), "log", "--oneline", "main"])
+        .args([
+            "--git-dir",
+            remote.to_str().unwrap(),
+            "log",
+            "--oneline",
+            "main",
+        ])
         .output()
         .expect("git log on the remote");
     let text = String::from_utf8_lossy(&listing.stdout);
@@ -410,11 +423,10 @@ async fn a_second_push_reports_that_there_is_nothing_to_send() {
 
     git_push_with_schemes(&git, &repo, &["file"]).await.unwrap();
     // The remote now has every commit, so there is nothing left to send.
-    let error = git_push_with_schemes(&git, &repo, &["file"]).await.unwrap_err();
-    assert!(
-        error.contains("没有需要推送"),
-        "unexpected error: {error}"
-    );
+    let error = git_push_with_schemes(&git, &repo, &["file"])
+        .await
+        .unwrap_err();
+    assert!(error.contains("没有需要推送"), "unexpected error: {error}");
 }
 
 #[tokio::test]
@@ -433,9 +445,7 @@ async fn a_remote_that_is_a_local_path_is_refused() {
         .expect("git remote set-url");
     let git = HardenedGit::new();
 
-    let error = git_push_preview(&git, &repo, &no_args())
-        .await
-        .unwrap_err();
+    let error = git_push_preview(&git, &repo, &no_args()).await.unwrap_err();
     assert!(
         error.contains("协议不在允许范围内"),
         "unexpected error: {error}"
@@ -464,10 +474,7 @@ async fn push_refuses_a_detached_head() {
     let error = git_push_preview_with_schemes(&git, &repo, &no_args(), &["file"])
         .await
         .unwrap_err();
-    assert!(
-        error.contains("不在分支上"),
-        "unexpected error: {error}"
-    );
+    assert!(error.contains("不在分支上"), "unexpected error: {error}");
 }
 
 /// The whole push path, end to end, against a repository that stands in for a

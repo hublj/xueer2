@@ -4357,7 +4357,7 @@
   display: grid;
   grid-template-columns: 2fr repeat(6, 1fr) auto;
   gap: 6px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: var(--text-muted);
   padding: 0 4px;
 }
@@ -4369,7 +4369,7 @@
 }
 .model-prices-row .field-input {
   padding: 4px 6px;
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 .model-prices-loading {
   color: var(--text-muted);
@@ -4377,15 +4377,15 @@
 }
 .model-prices-message {
   margin: 10px 0 0;
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 .model-prices-message.is-ok { color: var(--green, #22c55e); }
 .model-prices-message.is-err { color: var(--red, #ef4444); }
 .model-prices-hint {
   margin: 8px 0 0;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: var(--text-muted);
-  line-height: 1.5;
+  line-height: var(--leading-relaxed);
 }
 
 /* Settings → Version: read-only kernel self-check. */

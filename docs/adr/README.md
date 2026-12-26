@@ -418,6 +418,8 @@ git history.
 | 0344 | [Computer use grants the whole desktop automatically, and Stop is the boundary](0344-computer-use-whole-desktop-grant.md) | Accepted (D682; amends ADR 0342 §4 and §6) |
 | 0345 | [One settings destination owns one subject](0345-one-settings-destination-one-subject.md) | Accepted (D684; amends D143, D166, D678) |
 | 0346 | [`@agent` mentions route a turn to a named subagent](0346-composer-agent-mentions.md) | Accepted (issue #986; extends 0024 / 0062) |
+| 0347 | [Windows computer use prefers accessibility patterns and falls back to recorded physical input](0347-windows-computer-use-patterns-with-physical-fallback.md) | Accepted (amends ADR 0342 §10 and §11; the rest of ADR 0342 and ADR 0344 stand) |
+| 0350 | [Native Git capabilities live in the host, not in the model](0350-native-git-capabilities-in-the-host.md) | Accepted (2.0, xueer2) |
 | 0351 | [BM25 memory retrieval without moving the cached prefix](0351-bm25-memory-retrieval-enhancement.md) | Accepted (1.10.0) |
 | 0352 | [The request prefix is a cost invariant — current architecture](0352-deepseek-flash-cache-prefix-invariant.md) | Accepted (1.10.0) |
 | 0353 | [Every feature must remain removable](0353-removability-is-a-design-requirement.md) | Accepted (1.10.0) |
@@ -431,3 +433,4 @@ git history.
 | plugin-turn-observation-model-context-and-suggestion-targets | [Publish turn observations, scoped model context, and Composer suggestion targets](plugin-turn-observation-model-context-and-suggestion-targets.md) | Accepted (#2470) |
 | 0355 | [Vendor the Pi kernel source so a kernel upgrade is copy-and-test](0355-vendored-pi-kernel-source.md) | Accepted (2.0, xueer2) |
 | 0356 | [Pi npm packages are a second trusted-extension source](0356-pi-npm-packages-after-vendored-kernel.md) | Accepted (2.0, xueer2) |
+| 0357 | [Composer Git state badge](0357-composer-git-state-badge.md) | Accepted (2.0, xueer2) |

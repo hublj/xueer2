@@ -122,8 +122,8 @@ impl PermissionManager {
             "Read" | "Glob" | "Grep" | "ScheduledTaskList" | "TodoWrite" | "PiPluginList" => {
                 Risk::Low
             }
-            "Write" | "Edit" | "Bash" | "GenerateImages" | "Computer"
-            | "PiPluginInstall" | "PiPluginRemove" => Risk::High,
+            "Write" | "Edit" | "Bash" | "GenerateImages" | "Computer" | "PiPluginInstall"
+            | "PiPluginRemove" => Risk::High,
             name if name.starts_with("plugin_") => match declared {
                 Some("low") => Risk::Low,
                 Some("high") => Risk::High,
@@ -915,7 +915,13 @@ mod pi_plugin_tests {
         let manager = PermissionManager::default();
         let grants = HashMap::new();
         assert_eq!(
-            manager.evaluate_auto_with_permission_mode("s", "PiPluginList", "agent", "ask", &grants),
+            manager.evaluate_auto_with_permission_mode(
+                "s",
+                "PiPluginList",
+                "agent",
+                "ask",
+                &grants
+            ),
             Some(PermissionDecision::AllowOnce)
         );
         for name in ["PiPluginInstall", "PiPluginRemove"] {

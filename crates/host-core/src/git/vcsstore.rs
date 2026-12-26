@@ -13,10 +13,22 @@ pub struct VcsStore {
 /// Probe order matters: a jj repo colocated with git keeps both stores, and
 /// the one a plain git checkout does not have is the one the user drives.
 const VCS_STORES: &[VcsStore] = &[
-    VcsStore { dir: ".jj", name: "jj" },
-    VcsStore { dir: ".git", name: "git" },
-    VcsStore { dir: ".hg", name: "hg" },
-    VcsStore { dir: ".svn", name: "svn" },
+    VcsStore {
+        dir: ".jj",
+        name: "jj",
+    },
+    VcsStore {
+        dir: ".git",
+        name: "git",
+    },
+    VcsStore {
+        dir: ".hg",
+        name: "hg",
+    },
+    VcsStore {
+        dir: ".svn",
+        name: "svn",
+    },
 ];
 
 /// The known stores, in probe order. Callers that must name a workspace's
@@ -41,9 +53,7 @@ pub fn under_vcs_store(path: &str) -> bool {
     if path.trim().is_empty() {
         return false;
     }
-    path.replace('\\', "/")
-        .split('/')
-        .any(is_vcs_store_dir)
+    path.replace('\\', "/").split('/').any(is_vcs_store_dir)
 }
 
 /// Whether a path reported by git should be shown to the user as a change.

@@ -2580,7 +2580,7 @@
 
 .plugins-pi-switch-state.is-on {
   color: var(--ds-accent);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .plugins-pi-switch-state.is-broken {

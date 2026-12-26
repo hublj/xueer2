@@ -83,6 +83,7 @@ function buildHarness({ hostCall, sidecarCall, resolveSessionMessageInput }) {
     "../session-references": { resolveSessionReferences: async () => [] },
     "../agent-mentions": { resolvePromptAgentMentions: async () => [] },
     "../runtime/user-message-provenance": { isAutomationRequest: () => false },
+    "../context-lifecycle": { listContextEvents: () => [] },
     "@xueer/host-runtime": {
       executionFromResponse: () => null,
       resolveSessionMessageInput: admissionTail,

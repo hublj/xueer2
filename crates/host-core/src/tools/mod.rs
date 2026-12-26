@@ -1287,7 +1287,9 @@ async fn run_git_tool(
             .map_err(|error| hashline::ToolError::new("TOOL_FAILED", error))
     })
     .await
-    .map_err(|error| hashline::ToolError::new("INTERNAL", format!("git tool task failed: {error}")))?
+    .map_err(|error| {
+        hashline::ToolError::new("INTERNAL", format!("git tool task failed: {error}"))
+    })?
 }
 
 fn is_git_tool(name: &str) -> bool {
@@ -3690,7 +3692,10 @@ mod tests {
                 5_000,
             )
             .await;
-            assert!(result.ok, "{tool_name} must be authorised through the host gate");
+            assert!(
+                result.ok,
+                "{tool_name} must be authorised through the host gate"
+            );
             assert_eq!(result.content["authorized"], true);
         }
     }

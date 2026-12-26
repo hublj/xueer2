@@ -64,12 +64,18 @@ async fn a_repository_with_commits_reports_branch_and_dirty_count() {
     }
     let dir = tempfile::tempdir().unwrap();
     run_git(dir.path(), &["init", "--initial-branch=main"]);
-    run_git(dir.path(), &["config", "user.email", "badge@example.invalid"]);
+    run_git(
+        dir.path(),
+        &["config", "user.email", "badge@example.invalid"],
+    );
     run_git(dir.path(), &["config", "user.name", "Badge Test"]);
     std::fs::write(dir.path().join("README.md"), "# badge\n").unwrap();
     run_git(dir.path(), &["add", "README.md"]);
     run_git(dir.path(), &["commit", "-m", "init"]);
-    assert_eq!(badge_state(&GitRunner::default(), dir.path()).await.kind, GitBadgeKind::Branch);
+    assert_eq!(
+        badge_state(&GitRunner::default(), dir.path()).await.kind,
+        GitBadgeKind::Branch
+    );
 
     std::fs::write(dir.path().join("dirty.txt"), "uncommitted\n").unwrap();
     let state = badge_state(&GitRunner::default(), dir.path()).await;
@@ -86,7 +92,10 @@ async fn a_detached_head_is_reported_as_detached() {
     }
     let dir = tempfile::tempdir().unwrap();
     run_git(dir.path(), &["init", "--initial-branch=main"]);
-    run_git(dir.path(), &["config", "user.email", "badge@example.invalid"]);
+    run_git(
+        dir.path(),
+        &["config", "user.email", "badge@example.invalid"],
+    );
     run_git(dir.path(), &["config", "user.name", "Badge Test"]);
     std::fs::write(dir.path().join("README.md"), "# badge\n").unwrap();
     run_git(dir.path(), &["add", "README.md"]);

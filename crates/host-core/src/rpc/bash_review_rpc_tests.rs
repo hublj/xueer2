@@ -149,9 +149,9 @@ async fn a_failed_command_still_reports_writes() {
 
     // The command failed, but it still wrote the file. Reporting that is the
     // difference between an honest record and a tidy one.
-    let reviews = result["content"]["reviews"].as_array().unwrap_or_else(|| {
-        panic!("a failed command still reports what it wrote: {result}")
-    });
+    let reviews = result["content"]["reviews"]
+        .as_array()
+        .unwrap_or_else(|| panic!("a failed command still reports what it wrote: {result}"));
     assert_eq!(reviews.len(), 1);
     assert_eq!(reviews[0]["path"], "notes.md");
 }

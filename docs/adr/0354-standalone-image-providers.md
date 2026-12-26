@@ -1,5 +1,6 @@
 # ADR 0354: Standalone image providers behind GenerateImages
 
+- Status: Accepted (feat/image-providers)
 - Supersedes: none
 - Relates to: ADR 0353, `docs/spec/03-runtime/21-image-generation.md`
 

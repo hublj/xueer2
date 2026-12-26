@@ -176,13 +176,13 @@ export function MemorySettings() {
           />
         </SettingsRow>
         <SettingsRow
-          title={t("project.memoryEntryKeywords")}
-          description={t("project.memoryEntryKeywordsDescription")}
+          title={t("settings.memoryEntryKeywords")}
+          description={t("settings.memoryEntryKeywordsDescription")}
         >
           <Input
             value={keywords}
             onChange={(event) => setKeywords(event.target.value)}
-            placeholder={t("project.memoryEntryKeywordsPlaceholder")}
+            placeholder={t("settings.memoryEntryKeywordsPlaceholder")}
             maxLength={200}
           />
         </SettingsRow>
