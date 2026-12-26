@@ -1,4 +1,4 @@
-﻿import { en, type EnglishCatalog } from "../en/index.js";
+import { en, type EnglishCatalog } from "../en/index.js";
 
 export const de = {
 kernelHealth: {
@@ -2825,6 +2825,8 @@ sklm: {
     "piPackagesRemoving": "Wird deinstalliert…",
     "piPackagesEmpty": "Keine Pi-Plugins installiert",
     "piPackagesExtensions": "Erweiterungen: {{n}}",
+    "piPackagesDisabled": "Deaktiviert",
+    "piPackagesEnabled": "Aktiviert",
     "piPackagesNotInstalled": "Nicht installiert",
     "npmMissingTitle": "npm oder Node.js nicht verfügbar",
     "npmMissingBody": "Zum Installieren der Abhängigkeiten dieses Plugins werden npm und Node.js benötigt. Wählen Sie npm aus einer vertrauenswürdigen Node.js-Installation; Ihre Auswahl wird für künftige Importe gespeichert. Falls Node.js nicht installiert ist, installieren Sie es zuerst und wählen Sie dann npm.",

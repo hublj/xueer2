@@ -3151,6 +3151,10 @@ Do not invent objections or turn speculative risks into blockers. Stop when the 
     if (this.disposed) return;
     this.rebuildToolCatalog();
     this.setAgentTools(this.activeTools());
+    // Extension tools are on-demand tools, so the system prompt must be
+    // recomposed after they enter the catalog; otherwise the model never sees
+    // their names in the ToolSearch directory and never activates them.
+    this.setAgentSystemPrompt(this.composeSystemPrompt());
   }
 
   /** Run a registered extension slash command in this session (spec 16 §8). */

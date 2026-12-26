@@ -17,7 +17,11 @@
 import { existsSync, mkdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, extname, isAbsolute, join, relative, resolve } from "node:path";
-import { DefaultPackageManager, SettingsManager } from "@earendil-works/pi-coding-agent";
+import {
+  DefaultPackageManager,
+  SettingsManager,
+  type PackageSource,
+} from "@earendil-works/pi-coding-agent";
 import {
   normalizePiPackageSource,
   type PiPackageFailure,
@@ -25,6 +29,7 @@ import {
   type PiPackageInstallResult,
   type PiPackageListResult,
   type PiPackageRemoveResult,
+  type PiPackageSetEnabledResult,
 } from "@xueer/shared";
 import type { TrustedExtensionSpec } from "./extensions/types.js";
 
@@ -54,6 +59,7 @@ export function withNpmScriptsDisabled(command: readonly string[]): string[] {
 
 type PiManager = {
   manager: DefaultPackageManager;
+  settingsManager: SettingsManager;
   agentDir: string;
 };
 
@@ -69,7 +75,7 @@ function createPiManager(options: PiPackagesOptions): PiManager {
   // an npm setting the user did not ask for.
   settingsManager.getNpmCommand = () => [...npmCommand];
   const manager = new DefaultPackageManager({ cwd, agentDir, settingsManager });
-  return { manager, agentDir };
+  return { manager, settingsManager, agentDir };
 }
 
 function errorMessage(error: unknown): string {
@@ -134,13 +140,46 @@ function packageNameFromSource(source: string): string {
   return at > 0 ? spec.slice(0, at) : spec;
 }
 
+function packageSettingSource(entry: PackageSource): string {
+  return typeof entry === "string" ? entry : entry.source;
+}
+
+const PACKAGE_RESOURCE_FIELDS = ["extensions", "skills", "prompts", "themes"] as const;
+
+/** `autoload: false` with no resource patterns is Pi's fully-disabled form. */
+function isPackageSettingEnabled(entry: PackageSource): boolean {
+  if (typeof entry === "string") return true;
+  if (entry.autoload !== false) return true;
+  return PACKAGE_RESOURCE_FIELDS.some(
+    (field) => Array.isArray(entry[field]) && (entry[field]?.length ?? 0) > 0,
+  );
+}
+
+function findConfiguredPackageIndex(
+  packages: readonly PackageSource[],
+  source: string,
+): number {
+  const exact = packages.findIndex((entry) => packageSettingSource(entry) === source);
+  if (exact >= 0) return exact;
+  const targetName = packageNameFromSource(source);
+  return packages.findIndex((entry) => {
+    const entrySource = packageSettingSource(entry);
+    return entrySource.startsWith("npm:") && packageNameFromSource(entrySource) === targetName;
+  });
+}
+
 async function listWithManager(
   manager: DefaultPackageManager,
+  settingsManager: SettingsManager,
   agentDir: string,
 ): Promise<PiPackageListResult> {
   const configured = manager
     .listConfiguredPackages()
     .filter((pkg) => pkg.scope === "user");
+  const enabledBySource = new Map<string, boolean>();
+  for (const entry of settingsManager.getGlobalSettings().packages ?? []) {
+    enabledBySource.set(packageSettingSource(entry), isPackageSettingEnabled(entry));
+  }
   const failures: PiPackageFailure[] = [];
   const extensionCounts = new Map<string, number>();
   try {
@@ -169,6 +208,7 @@ async function listWithManager(
       ...(identity?.version ? { version: identity.version } : {}),
       ...(identity?.description ? { description: identity.description } : {}),
       installed: Boolean(pkg.installedPath),
+      enabled: enabledBySource.get(pkg.source) ?? true,
       extensions: extensionCounts.get(pkg.source) ?? 0,
     };
   });
@@ -251,8 +291,8 @@ function enqueuePiPackageMutation<T>(task: () => Promise<T>): Promise<T> {
 export async function listPiPackages(
   options: PiPackagesOptions = {},
 ): Promise<PiPackageListResult> {
-  const { manager, agentDir } = createPiManager(options);
-  return listWithManager(manager, agentDir);
+  const { manager, settingsManager, agentDir } = createPiManager(options);
+  return listWithManager(manager, settingsManager, agentDir);
 }
 
 export async function installPiPackage(
@@ -261,10 +301,10 @@ export async function installPiPackage(
 ): Promise<PiPackageInstallResult> {
   const normalized = normalizePiPackageSource(source);
   return enqueuePiPackageMutation(async () => {
-    const { manager, agentDir } = createPiManager(options);
+    const { manager, settingsManager, agentDir } = createPiManager(options);
     mkdirSync(agentDir, { recursive: true });
     await manager.installAndPersist(normalized, { local: false });
-    return { ...(await listWithManager(manager, agentDir)), source: normalized };
+    return { ...(await listWithManager(manager, settingsManager, agentDir)), source: normalized };
   });
 }
 
@@ -274,8 +314,44 @@ export async function removePiPackage(
 ): Promise<PiPackageRemoveResult> {
   const normalized = normalizePiPackageSource(source);
   return enqueuePiPackageMutation(async () => {
-    const { manager, agentDir } = createPiManager(options);
+    const { manager, settingsManager, agentDir } = createPiManager(options);
     const removed = await manager.removeAndPersist(normalized, { local: false });
-    return { ...(await listWithManager(manager, agentDir)), source: normalized, removed };
+    return {
+      ...(await listWithManager(manager, settingsManager, agentDir)),
+      source: normalized,
+      removed,
+    };
+  });
+}
+
+/**
+ * Turn an installed Pi package off or back on without uninstalling it.
+ *
+ * Off persists Pi's own filtered form `{source, autoload:false}`, which loads
+ * no resources; on restores the original source string so all resources load
+ * again on the next session.
+ */
+export async function setPiPackageEnabled(
+  source: string,
+  enabled: boolean,
+  options: PiPackagesOptions = {},
+): Promise<PiPackageSetEnabledResult> {
+  const normalized = normalizePiPackageSource(source);
+  return enqueuePiPackageMutation(async () => {
+    const { manager, settingsManager, agentDir } = createPiManager(options);
+    const packages = [...(settingsManager.getGlobalSettings().packages ?? [])];
+    const index = findConfiguredPackageIndex(packages, normalized);
+    if (index < 0) {
+      throw new Error(`Pi plugin is not installed: ${normalized}`);
+    }
+    const current = packages[index];
+    const currentSource = packageSettingSource(current);
+    if (isPackageSettingEnabled(current) !== enabled) {
+      packages[index] = enabled ? currentSource : { source: currentSource, autoload: false };
+      settingsManager.setPackages(packages);
+      await settingsManager.flush();
+    }
+    const listed = await listWithManager(manager, settingsManager, agentDir);
+    return { ...listed, source: normalized, enabled };
   });
 }

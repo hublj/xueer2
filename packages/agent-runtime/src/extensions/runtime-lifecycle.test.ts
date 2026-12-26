@@ -93,6 +93,50 @@ describe("Desktop extension lifecycle", () => {
     }
   });
 
+  it("lists trusted extension tools in the on-demand prompt after loading", async () => {
+    const root = mkdtempSync(join(tmpdir(), "pi-hooks-tool-prompt-"));
+    const entry = join(root, "extension.ts");
+    writeFileSync(entry, `export default function (pi) {
+  pi.registerTool({
+    name: "pi_probe_tool",
+    description: "Probe tool contributed by a trusted extension",
+    parameters: { type: "object", properties: {} },
+    execute: async () => ({ content: [{ type: "text", text: "ok" }], details: {} }),
+  });
+}`);
+    const runtime = new DesktopAgentRuntime({
+      host: { call: async () => ({}), onNotification: () => () => {} } as never,
+      sessionId: "hooks-tool-prompt",
+      projectPath: root,
+      mode: "agent",
+      thinkingLevel: "off",
+      provider: {
+        id: "fixture", name: "Fixture", apiKey: "", authKind: "none",
+        baseUrl: "http://127.0.0.1:1/v1", modelId: "fixture",
+        supportsReasoning: false, supportedThinkingLevels: ["off"],
+      },
+      commandShell: { id: "bash", label: "Bash", dialect: "posix", available: true, isDefault: true },
+      trustedExtensions: [{ id: `pi-package:${entry}`, entry, label: "Probe", root, source: "user" }],
+      onEvent: () => {},
+    });
+
+    try {
+      await runtime.loadTrustedExtensions();
+      expect(runtime.getTrustedExtensionReports()).toMatchObject([
+        { state: "loaded", toolNames: ["pi_probe_tool"] },
+      ]);
+      const snapshot = runtime.readContextView();
+      const systemText = snapshot.segments
+        .filter((segment) => segment.kind === "system-section")
+        .map((segment) => runtime.readContextSegment(segment.id, 0, 200_000).text)
+        .join("\n");
+      expect(systemText).toContain("pi_probe_tool");
+    } finally {
+      await runtime.dispose();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("gives extensions the session scratch as cwd in a temporary session (#1459)", async () => {
     const root = mkdtempSync(join(tmpdir(), "pi-hooks-cwd-scratch-"));
     // Scratch is created lazily (D114): it does not exist before the first use.

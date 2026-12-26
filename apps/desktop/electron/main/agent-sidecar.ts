@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { defaultPiPackagesAgentDir } from "@xueer/agent-runtime/pi-packages";
 import {
   AgentSidecar as RuntimeAgentSidecar,
   type StderrHandler,
@@ -37,6 +38,17 @@ function resolveSidecarEntry(): string {
   );
 }
 
+function resolveHostPiRoot(sidecarEntry: string): string | undefined {
+  const candidates = [
+    join(dirname(sidecarEntry), "host-pi"),
+    join(dirname(sidecarEntry), "..", "dist-bundle", "host-pi"),
+  ];
+  for (const candidate of candidates) {
+    if (existsSync(join(candidate, "package.json"))) return candidate;
+  }
+  return undefined;
+}
+
 function fallbackStderrLogger(text: string): void {
   console.error(
     `[agent/runtime] ${JSON.stringify({
@@ -59,6 +71,8 @@ function fallbackStderrLogger(text: string): void {
  */
 export class AgentSidecar extends RuntimeAgentSidecar {
   constructor(onStderr?: StderrHandler) {
+    const sidecarEntry = resolveSidecarEntry();
+    const hostPiRoot = resolveHostPiRoot(sidecarEntry);
     super({
       launch: {
         command: process.execPath,
@@ -73,11 +87,19 @@ export class AgentSidecar extends RuntimeAgentSidecar {
         args: [
           "--max-old-space-size=2048",
           ...(process.platform === "darwin" ? [] : ["--use-system-ca"]),
-          resolveSidecarEntry(),
+          sidecarEntry,
         ],
         env: {
           ...process.env,
           ELECTRON_RUN_AS_NODE: "1",
+          // Pi child sessions (pi-subagents) resolve models and auth from this
+          // agent directory's models.json; keep it on Xueer's own dir, never
+          // ~/.pi, so the user's Pi CLI setup stays untouched.
+          PI_CODING_AGENT_DIR: defaultPiPackagesAgentDir(),
+          // pi-subagents spawns Pi child sessions through this host-SDK root.
+          ...(hostPiRoot
+            ? { PI_SUBAGENTS_PI_CODING_AGENT_PACKAGE_ROOT: hostPiRoot }
+            : {}),
         },
       },
       onStderr: onStderr ?? fallbackStderrLogger,

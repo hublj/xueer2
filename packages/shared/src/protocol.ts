@@ -2,7 +2,7 @@ export const PROTOCOL_VERSION = 11 as const;
 export const SCHEMA_VERSION = 16 as const;
 export const APP_ID = "com.xueer.pai";
 export const APP_NAME = "雪儿";
-export const APP_VERSION = "2.0.0";
+export const APP_VERSION = "2.0.1";
 /**
  * Vendored Pi kernel version. Kept in sync with vendor/pi/upstream.json by
  * `pnpm check:pi-kernel` and rewritten by `pnpm kernel:upgrade`.
@@ -422,6 +422,7 @@ export const IPC = {
     piPackagesList: "xueer/piPackages/list",
     piPackagesInstall: "xueer/piPackages/install",
     piPackagesRemove: "xueer/piPackages/remove",
+    piPackagesSetEnabled: "xueer/piPackages/setEnabled",
     extensionsCommandRun: "xueer/extensions/commands/run",
     extensionsUiRespond: "xueer/extensions/ui/respond",
     pluginLoadDev: "xueer/plugin/loadDev",

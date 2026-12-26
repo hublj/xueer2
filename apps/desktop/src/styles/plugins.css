@@ -1,4 +1,4 @@
-﻿/*
+/*
   Plugins page 鈥?alerts, search and segmented filters, plugin rows and cards,
   the detail sheet (permissions, versions, readme), and install/permission
   modals.
@@ -2565,5 +2565,25 @@
 
 .plugins-pi-row {
   background: var(--plugins-tile-deep);
+}
+
+.plugins-pi-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.plugins-pi-switch-state {
+  color: var(--ds-text-muted);
+  font-size: var(--text-xs);
+}
+
+.plugins-pi-switch-state.is-on {
+  color: var(--ds-accent);
+  font-weight: 600;
+}
+
+.plugins-pi-switch-state.is-broken {
+  color: var(--ds-error);
 }
 

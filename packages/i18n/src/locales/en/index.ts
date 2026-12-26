@@ -2852,6 +2852,8 @@ sklm: {
     piPackagesRemoving: "Uninstalling…",
     piPackagesEmpty: "No Pi plugins installed",
     piPackagesExtensions: "Extensions: {{n}}",
+    piPackagesDisabled: "Disabled",
+    piPackagesEnabled: "Enabled",
     piPackagesNotInstalled: "Not installed",
     npmMissingTitle: "npm or Node.js unavailable",
     npmMissingBody: "Installing this plugin's dependencies requires npm and Node.js. Choose npm from a trusted Node.js installation; your choice will be remembered for future imports. If Node.js is not installed, install it first, then choose npm.",

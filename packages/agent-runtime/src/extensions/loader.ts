@@ -65,6 +65,12 @@ export function createTuiStub(onUse: StubSymbolReporter): Record<string, unknown
 }
 
 /** Runtime surface of `@earendil-works/pi-coding-agent` that extensions import. */
+type CodingAgentShimMeta = {
+  supported: Record<string, unknown>;
+  reportMissing: (prop: PropertyKey) => void;
+};
+const codingAgentShimMeta = new WeakMap<object, CodingAgentShimMeta>();
+
 export function createCodingAgentShim(onMissingApi?: MissingCodingAgentApiReporter): Record<string, unknown> {
   const supported = {
     defineTool: <T>(tool: T): T => tool,
@@ -93,7 +99,7 @@ export function createCodingAgentShim(onMissingApi?: MissingCodingAgentApiReport
       onMissingApi?.(prop);
     }
   };
-  return new Proxy(supported, {
+  const shim = new Proxy(supported, {
     get: (target, prop, receiver) => {
       reportMissing(target, prop);
       return Reflect.get(target, prop, receiver);
@@ -106,6 +112,76 @@ export function createCodingAgentShim(onMissingApi?: MissingCodingAgentApiReport
       return Reflect.has(target, prop);
     },
   });
+  codingAgentShimMeta.set(shim, {
+    supported: supported as Record<string, unknown>,
+    reportMissing: (prop) => reportMissing(supported, prop),
+  });
+  return shim;
+}
+
+/**
+ * Pi packages can import the real Pi extension primitives (AgentSession,
+ * SessionManager, TUI helpers). Keep Xueer's compatibility overrides first,
+ * then lazily expose the vendored kernel's own exports for everything else.
+ * The lazy import keeps Electron's discovery bundle from pulling the kernel in.
+ */
+export async function prepareCodingAgentModules(
+  virtualModules: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  const shimEntries = Object.entries(virtualModules).filter(
+    ([specifier, mod]) =>
+      (specifier === "@earendil-works/pi-coding-agent" ||
+        specifier === "@mariozechner/pi-coding-agent") &&
+      mod !== null &&
+      typeof mod === "object" &&
+      codingAgentShimMeta.has(mod),
+  );
+  if (shimEntries.length === 0) return virtualModules;
+
+  let nativeExports: Record<string, unknown>;
+  try {
+    nativeExports = { ...(await import("@earendil-works/pi-coding-agent")) } as Record<
+      string,
+      unknown
+    >;
+  } catch {
+    return virtualModules;
+  }
+
+  const hydrated = { ...virtualModules };
+  for (const [specifier, shim] of shimEntries) {
+    const meta = codingAgentShimMeta.get(shim as object);
+    if (!meta) continue;
+    hydrated[specifier] = new Proxy(nativeExports, {
+      get: (target, prop, receiver) => {
+        if (prop in meta.supported) return meta.supported[prop as string];
+        if (Reflect.has(target, prop)) return Reflect.get(target, prop, receiver);
+        meta.reportMissing(prop);
+        return undefined;
+      },
+      has: (target, prop) => {
+        if (prop in meta.supported || Reflect.has(target, prop)) return true;
+        meta.reportMissing(prop);
+        return false;
+      },
+      ownKeys: (target) => [
+        ...new Set([...Reflect.ownKeys(target), ...Reflect.ownKeys(meta.supported)]),
+      ],
+      getOwnPropertyDescriptor: (target, prop) => {
+        if (prop in meta.supported) {
+          return {
+            enumerable: true,
+            configurable: true,
+            value: meta.supported[prop as string],
+          };
+        }
+        if (Reflect.has(target, prop)) return Reflect.getOwnPropertyDescriptor(target, prop);
+        meta.reportMissing(prop);
+        return undefined;
+      },
+    });
+  }
+  return hydrated;
 }
 
 export type CreateVirtualModulesOptions = {

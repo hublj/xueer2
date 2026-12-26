@@ -2842,6 +2842,8 @@ sklm: {
     piPackagesRemoving: "제거 중…",
     piPackagesEmpty: "설치된 Pi 플러그인이 없습니다",
     piPackagesExtensions: "확장 수: {{n}}",
+    piPackagesDisabled: "꺼짐",
+    piPackagesEnabled: "켬",
     piPackagesNotInstalled: "설치되지 않음",
     npmMissingTitle: "npm 또는 Node.js를 사용할 수 없음",
     npmMissingBody: "이 플러그인의 의존성을 설치하려면 npm과 Node.js가 필요합니다. 신뢰할 수 있는 Node.js 설치본의 npm을 선택하세요. 다음 가져오기에도 사용할 수 있도록 선택 사항이 저장됩니다. Node.js가 설치되어 있지 않다면 먼저 설치한 후 npm을 선택하세요.",

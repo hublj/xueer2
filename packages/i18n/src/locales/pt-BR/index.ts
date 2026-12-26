@@ -2792,6 +2792,8 @@ kernelHealth: {
     piPackagesRemoving: "Desinstalando…",
     piPackagesEmpty: "Nenhum plugin do Pi instalado",
     piPackagesExtensions: "Extensões: {{n}}",
+    piPackagesDisabled: "Desativado",
+    piPackagesEnabled: "Ativado",
     piPackagesNotInstalled: "Não instalado",
     npmMissingTitle: "npm ou Node.js indisponível",
     npmMissingBody: "A instalação das dependências deste plugin requer npm e Node.js. Selecione o npm de uma instalação confiável do Node.js; sua escolha será lembrada nas próximas importações. Se o Node.js ainda não estiver instalado, instale-o primeiro e depois selecione o npm.",

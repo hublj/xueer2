@@ -141,6 +141,46 @@ export default function (pi) { pi.setSessionName(String(newSessionApi)); }
     await runner.dispose();
   });
 
+  it("exposes native pi-coding-agent classes to installed Pi packages", async () => {
+    const base = spec(
+      "native-coding-agent-export",
+      `import { AgentSession } from "@earendil-works/pi-coding-agent";
+if (!AgentSession || !AgentSession.prototype) {
+  throw new Error("native AgentSession export missing");
+}
+export default function (pi) {
+  pi.registerTool({
+    name: "native-session-ok",
+    description: "native export smoke check",
+    parameters: {},
+    execute: async (_id, _params, _signal, _update, ctx) => {
+      if (typeof ctx.ui.setToolsExpanded !== "function") {
+        throw new Error("setToolsExpanded missing");
+      }
+      ctx.ui.setToolsExpanded(true);
+      return { content: [], details: undefined };
+    },
+  });
+}
+`,
+    );
+    const ext = { ...base, id: `pi-package:${base.id}` };
+    const { bridge } = fakeBridge();
+    const runner = new TrustedExtensionRunner({ specs: [ext], bridge });
+    const [report] = await runner.load();
+
+    expect(report.state).toBe("loaded");
+    expect(report.toolNames).toContain("native-session-ok");
+    expect(runner.getDiagnostics()).not.toContainEqual(
+      expect.objectContaining({ member: "AgentSession" }),
+    );
+    const tool = runner.getAgentTools().find((item) => item.name === "native-session-ok");
+    await expect(
+      tool?.execute("call-1", {}, undefined, undefined),
+    ).resolves.toEqual({ content: [], details: undefined });
+    await runner.dispose();
+  }, 30_000);
+
   it("chains prompt returns in supplied extension order and handler registration order", async () => {
     const first = spec("z-first", `export default function (pi) {
       pi.on("before_agent_start", (e) => ({ systemPrompt: e.systemPrompt + " A" }));

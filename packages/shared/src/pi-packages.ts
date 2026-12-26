@@ -16,6 +16,8 @@ export type PiPackageInfo = {
   description?: string;
   /** True when Pi resolves an installed directory for this package. */
   installed: boolean;
+  /** False when the package is installed but turned off in Pi settings. */
+  enabled: boolean;
   /** Enabled user-scope extension entries Pi resolves from this package. */
   extensions: number;
 };
@@ -40,6 +42,11 @@ export type PiPackageRemoveResult = PiPackageListResult & {
   source: string;
   /** True when the package was listed in Pi settings and has been removed. */
   removed: boolean;
+};
+
+export type PiPackageSetEnabledResult = PiPackageListResult & {
+  source: string;
+  enabled: boolean;
 };
 
 /**

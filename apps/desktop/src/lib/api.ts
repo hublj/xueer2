@@ -90,6 +90,7 @@ import type {
   PiPackageInstallResult,
   PiPackageListResult,
   PiPackageRemoveResult,
+  PiPackageSetEnabledResult,
   PluginInstallProgress,
   PluginReviewPage,
   PluginReviewQuery,
@@ -1814,6 +1815,8 @@ export const api = {
     invoke<PiPackageInstallResult>(IPC.invoke.piPackagesInstall, { source }),
   removePiPackage: (source: string) =>
     invoke<PiPackageRemoveResult>(IPC.invoke.piPackagesRemove, { source }),
+  setPiPackageEnabled: (source: string, enabled: boolean) =>
+    invoke<PiPackageSetEnabledResult>(IPC.invoke.piPackagesSetEnabled, { source, enabled }),
   runExtensionCommand: (input: { sessionId: string; name: string; args: string }) =>
     invoke<{ ok: boolean }>(IPC.invoke.extensionsCommandRun, input),
   respondExtensionPrompt: (response: TrustedExtensionUiPromptResponse) =>

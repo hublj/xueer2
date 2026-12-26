@@ -2820,6 +2820,8 @@ sklm: {
     piPackagesRemoving: "正在卸载…",
     piPackagesEmpty: "还没有安装 Pi 插件",
     piPackagesExtensions: "扩展数：{{n}}",
+    piPackagesDisabled: "已禁用",
+    piPackagesEnabled: "已启用",
     piPackagesNotInstalled: "未安装",
     npmMissingTitle: "npm 或 Node.js 不可用",
     npmMissingBody: "安装此插件的依赖需要 npm 和 Node.js。请选择来自可信 Node.js 安装的 npm；你的选择会被记住，供后续导入使用。如果尚未安装 Node.js，请先安装，再选择 npm。",

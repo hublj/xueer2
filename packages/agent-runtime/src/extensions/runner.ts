@@ -29,6 +29,7 @@ import {
   knownMissingCodingAgentApis,
   knownStubSymbols,
   loadExtensionFactory,
+  prepareCodingAgentModules,
   setMissingCodingAgentApiReporter,
   setStubSymbolReporter,
   type ExtensionFactory,
@@ -371,8 +372,15 @@ export class TrustedExtensionRunner {
       if (factory) for (const symbol of knownMissingCodingAgentApis(spec.id)) reportMissingApi(symbol);
       if (!factory) {
         try {
+          // Installed Pi packages expect the real Pi extension exports (for
+          // example pi-subagents patches AgentSession at startup). Resolve
+          // them outside the factory timeout so first-load cost is not counted
+          // as a stalled extension.
+          const modules = spec.id.startsWith("pi-package:")
+            ? await prepareCodingAgentModules(virtualModules)
+            : virtualModules;
           factory = await this.lifecycle.run(
-            () => loadExtensionFactory(spec.entry, virtualModules), signal, TRUSTED_EXTENSION_HANDLER_TIMEOUT_MS,
+            () => loadExtensionFactory(spec.entry, modules), signal, TRUSTED_EXTENSION_HANDLER_TIMEOUT_MS,
           );
         } catch (err) {
           if (signal.aborted) break;
@@ -756,6 +764,15 @@ export class TrustedExtensionRunner {
           if (!signal.aborted) this.report(extension.spec.id, "handler_error", errorMessage(error), "ui.setWorkingMessage");
         });
       },
+      // Desktop has no terminal editor or tool-expansion surface; keep the
+      // Pi UI contract callable so installed Pi packages can finish tool calls.
+      getToolsExpanded: () => false,
+      setToolsExpanded: () => {},
+      getEditorComponent: () => undefined,
+      setEditorComponent: () => {},
+      getAllThemes: () => [],
+      getTheme: () => undefined,
+      setTheme: () => ({ success: false }),
     };
     for (const member of INERT_UI_MEMBERS) {
       ui[member] = this.inert(extension, `ui.${member}`, () => undefined);
@@ -769,11 +786,24 @@ export class TrustedExtensionRunner {
       signal: this.lifecycle.operationSignal,
       ui: this.createUi(extension),
       hasUI: true,
+      mode: "rpc",
       cwd: bridge.cwd,
+      scopedModels: [],
+      isProjectTrusted: () => true,
+      get thinkingLevel() {
+        return bridge.getThinkingLevel();
+      },
       sessionManager: {
         getEntries: () => [],
         getBranch: () => [],
         getLeafId: () => null,
+        getHeader: () => ({
+          type: "session",
+          id: bridge.sessionId,
+          timestamp: new Date().toISOString(),
+          cwd: bridge.cwd,
+        }),
+        buildSessionProjection: () => ({ messages: [], entries: [] }),
         getSessionFile: () => undefined,
         getSessionId: () => bridge.sessionId,
         getCwd: () => bridge.cwd,

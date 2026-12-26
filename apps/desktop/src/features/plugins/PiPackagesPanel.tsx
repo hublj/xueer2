@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PiPackageInfo, PiPackageListResult } from "@xueer/shared";
-import { Button, cx } from "../../components/ui";
+import { Button, SettingsToggle, cx } from "../../components/ui";
 import { IconCircleAlert, IconPlug, IconTrash } from "../../components/icons";
 import { api } from "../../lib/api";
 
@@ -85,6 +85,20 @@ export function PiPackagesPanel() {
     }
   }
 
+  async function toggleEnabled(pkg: PiPackageInfo) {
+    if (busy) return;
+    setBusy(`toggle:${pkg.source}`);
+    setError(null);
+    try {
+      const result = await api.setPiPackageEnabled(pkg.source, !pkg.enabled);
+      if (mounted.current) setData(result);
+    } catch (err) {
+      if (mounted.current) setError(errorText(err));
+    } finally {
+      if (mounted.current) setBusy(null);
+    }
+  }
+
   return (
     <section className="plugins-group plugins-pi" aria-label={t("plugins.piPackagesTitle")}>
       <header className="plugins-group-head">
@@ -137,7 +151,12 @@ export function PiPackagesPanel() {
               <article
                 key={pkg.source}
                 role="listitem"
-                className={cx("plugins-row", "plugins-pi-row", !pkg.installed && "broken")}
+                className={cx(
+                  "plugins-row",
+                  "plugins-pi-row",
+                  !pkg.enabled && "off",
+                  !pkg.installed && "broken",
+                )}
               >
                 <div className="plugins-row-head">
                   <span className="plugins-glyph" aria-hidden>
@@ -156,12 +175,36 @@ export function PiPackagesPanel() {
                     </span>
                     <span>
                       {pkg.installed
-                        ? t("plugins.piPackagesExtensions", { n: pkg.extensions })
+                        ? pkg.enabled
+                          ? t("plugins.piPackagesExtensions", { n: pkg.extensions })
+                          : t("plugins.piPackagesDisabled")
                         : t("plugins.piPackagesNotInstalled")}
                     </span>
                   </div>
                 </div>
                 <div className="plugins-row-controls">
+                  <div className="plugins-pi-switch">
+                    <span
+                      className={cx(
+                        "plugins-pi-switch-state",
+                        pkg.enabled && "is-on",
+                        !pkg.installed && "is-broken",
+                      )}
+                    >
+                      {!pkg.installed
+                        ? t("plugins.piPackagesNotInstalled")
+                        : pkg.enabled
+                          ? t("plugins.piPackagesEnabled")
+                          : t("plugins.piPackagesDisabled")}
+                    </span>
+                    <SettingsToggle
+                      checked={pkg.enabled}
+                      busy={busy === `toggle:${pkg.source}`}
+                      disabled={busy !== null || !pkg.installed}
+                      label={`${pkg.enabled ? t("plugins.disable") : t("plugins.enable")} ${pkg.name}`}
+                      onChange={() => void toggleEnabled(pkg)}
+                    />
+                  </div>
                   <Button
                     variant="secondary"
                     size="sm"

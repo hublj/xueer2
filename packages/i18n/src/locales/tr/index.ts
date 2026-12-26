@@ -2836,6 +2836,8 @@ sklm: {
     piPackagesRemoving: "Kaldırılıyor…",
     piPackagesEmpty: "Yüklü Pi eklentisi yok",
     piPackagesExtensions: "Uzantılar: {{n}}",
+    piPackagesDisabled: "Devre dışı",
+    piPackagesEnabled: "Etkin",
     piPackagesNotInstalled: "Yüklü değil",
     npmMissingTitle: "npm veya Node.js kullanılamıyor",
     npmMissingBody: "Bu eklentinin bağımlılıklarını yüklemek için npm ve Node.js gerekir. Güvenilir bir Node.js kurulumundaki npm dosyasını seçin; seçiminiz sonraki içe aktarmalar için hatırlanacaktır. Node.js yüklü değilse önce yükleyin, ardından npm seçin.",

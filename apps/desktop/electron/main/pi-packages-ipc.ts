@@ -11,6 +11,7 @@ import {
   installPiPackage,
   listPiPackages,
   removePiPackage,
+  setPiPackageEnabled,
   type PiPackagesOptions,
 } from "@xueer/agent-runtime/pi-packages";
 import {
@@ -20,12 +21,14 @@ import {
   type PiPackageInstallResult,
   type PiPackageListResult,
   type PiPackageRemoveResult,
+  type PiPackageSetEnabledResult,
 } from "@xueer/shared";
 
 type PiPackagesService = {
   list: typeof listPiPackages;
   install: typeof installPiPackage;
   remove: typeof removePiPackage;
+  setEnabled: typeof setPiPackageEnabled;
 };
 
 export type PiPackagesIpcDeps = {
@@ -33,7 +36,7 @@ export type PiPackagesIpcDeps = {
   getNpmPath: () => string | undefined;
   /** Test seam at the service boundary; production uses the agent-runtime module. */
   service?: PiPackagesService;
-  /** Called after an install or remove changed the stored package set. */
+  /** Called after an install, remove, or toggle changed the stored package set. */
   onChanged?: () => void;
 };
 
@@ -54,11 +57,20 @@ function requireSource(input: unknown): string {
   }
 }
 
+function requireEnabled(input: unknown): boolean {
+  const raw = typeof input === "object" && input !== null && "enabled" in input
+    ? (input as { enabled?: unknown }).enabled
+    : undefined;
+  if (typeof raw !== "boolean") throw invalidArgument("enabled must be a boolean");
+  return raw;
+}
+
 export function registerPiPackagesIpc(deps: PiPackagesIpcDeps): void {
   const service: PiPackagesService = deps.service ?? {
     list: listPiPackages,
     install: installPiPackage,
     remove: removePiPackage,
+    setEnabled: setPiPackageEnabled,
   };
   const options = (): PiPackagesOptions => {
     const npmPath = deps.getNpmPath();
@@ -85,6 +97,17 @@ export function registerPiPackagesIpc(deps: PiPackagesIpcDeps): void {
       const source = requireSource(input);
       const result = await service.remove(source, options());
       if (result.removed) deps.onChanged?.();
+      return result;
+    },
+  );
+
+  deps.handle(
+    IPC.invoke.piPackagesSetEnabled,
+    async (input: unknown): Promise<PiPackageSetEnabledResult> => {
+      const source = requireSource(input);
+      const enabled = requireEnabled(input);
+      const result = await service.setEnabled(source, enabled, options());
+      deps.onChanged?.();
       return result;
     },
   );

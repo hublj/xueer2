@@ -8,6 +8,7 @@ import {
   listPiPackages,
   removePiPackage,
   resolvePiPackageExtensions,
+  setPiPackageEnabled,
   withNpmScriptsDisabled,
 } from "./pi-packages.js";
 
@@ -146,6 +147,7 @@ describe("pi packages", () => {
         version: "1.2.3",
         description: "fake pi package",
         installed: true,
+        enabled: true,
         extensions: 1,
       },
     ]);
@@ -199,6 +201,36 @@ describe("pi packages", () => {
     await installPiPackage("pi-evil", { agentDir, npmCommand });
     const specs = await resolvePiPackageExtensions({ agentDir, npmCommand });
     expect(specs).toEqual([]);
+  });
+
+  it("can turn an installed package off and back on without uninstalling it", async () => {
+    await installPiPackage("pi-demo", { agentDir, npmCommand });
+    expect(await resolvePiPackageExtensions({ agentDir, npmCommand })).toHaveLength(1);
+
+    const disabled = await setPiPackageEnabled("npm:pi-demo", false, {
+      agentDir,
+      npmCommand,
+    });
+    expect(disabled.enabled).toBe(false);
+    expect(disabled.packages[0]).toMatchObject({
+      source: "npm:pi-demo",
+      installed: true,
+      enabled: false,
+      extensions: 0,
+    });
+    expect(JSON.parse(readFileSync(join(agentDir, "settings.json"), "utf8")).packages).toEqual([
+      { source: "npm:pi-demo", autoload: false },
+    ]);
+    expect(await resolvePiPackageExtensions({ agentDir, npmCommand })).toEqual([]);
+    expect(existsSync(join(agentDir, "npm", "node_modules", "pi-demo"))).toBe(true);
+
+    const enabled = await setPiPackageEnabled("pi-demo", true, { agentDir, npmCommand });
+    expect(enabled.enabled).toBe(true);
+    expect(enabled.packages[0]).toMatchObject({ enabled: true, extensions: 1 });
+    expect(JSON.parse(readFileSync(join(agentDir, "settings.json"), "utf8")).packages).toEqual([
+      "npm:pi-demo",
+    ]);
+    expect(await resolvePiPackageExtensions({ agentDir, npmCommand })).toHaveLength(1);
   });
 
   it("fails before running npm for unsupported sources and leaves settings untouched", async () => {

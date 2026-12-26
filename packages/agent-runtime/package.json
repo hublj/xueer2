@@ -1,6 +1,6 @@
 {
   "name": "@xueer/agent-runtime",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",
@@ -25,6 +25,10 @@
     "./pi-packages": {
       "types": "./dist/pi-packages.d.ts",
       "import": "./dist/pi-packages.js"
+    },
+    "./pi-child-models": {
+      "types": "./dist/pi-child-models.d.ts",
+      "import": "./dist/pi-child-models.js"
     }
   },
   "scripts": {

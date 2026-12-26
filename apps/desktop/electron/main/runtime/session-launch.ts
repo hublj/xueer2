@@ -13,6 +13,10 @@ import {
 } from "@xueer/agent-runtime";
 import { resolvePiPackageExtensions } from "@xueer/agent-runtime/pi-packages";
 import {
+  syncPiChildModels,
+  type RuntimeProviderConfig,
+} from "@xueer/agent-runtime/pi-child-models";
+import {
   type CommandShellCatalog,
   GEN_UI_DIRECTORY_NAME,
   imageGenerationBindings,
@@ -800,6 +804,36 @@ export function createSessionLaunchRuntime({
       ...pluginTrustedExtensions,
       ...piPackageExtensions.filter((extension) => !pluginEntries.has(extension.entry)),
     ];
+    // Pi npm packages (e.g. pi-subagents) spawn child Pi sessions that resolve
+    // models from the agent directory's models.json, not Xueer's provider DB.
+    // Materialize the same bindings the built-in subagents use so a child can
+    // resolve the parent's or a pinned `provider/model`. Only when a Pi package
+    // extension is actually loaded, to keep credentials off disk otherwise.
+    if (piPackageExtensions.length > 0) {
+      const sessionProvider: RuntimeProviderConfig = {
+        id: provider.id,
+        name: provider.name,
+        vendorKey: provider.vendorKey,
+        baseUrl,
+        modelId,
+        apiKey: secret.value || "",
+        authKind: provider.authKind,
+        extensionAgentKey: provider.extensionAgentKey,
+        apiStyle,
+        ...optionalProviderHeaders(provider.headers),
+        supportsReasoning: thinkingCapabilities.supportsReasoning,
+        supportedThinkingLevels: [...thinkingCapabilities.supportedThinkingLevels],
+        ...(modelConfig ? { modelConfig } : {}),
+      };
+      await syncPiChildModels([
+        sessionProvider,
+        ...Object.values(subagentBindings.providers),
+      ]).catch((error: unknown) => {
+        logger.app("plugin", "warn", "pi child models failed to sync", {
+          data: String(error),
+        });
+      });
+    }
     return {
       providerId: provider.id,
       modelId,

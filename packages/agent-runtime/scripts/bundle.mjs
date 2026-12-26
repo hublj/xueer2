@@ -1,7 +1,7 @@
 import { build } from "esbuild";
 import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
-import { copyFile, mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -47,6 +47,35 @@ export async function writeBundlePackageManifest(directory) {
   );
 }
 
+async function writeHostPiPackageManifest(stagingDir) {
+  const hostDir = join(stagingDir, "host-pi");
+  const manifestPath = join(packageRoot, "../../vendor/pi/pi-coding-agent/package.json");
+  let version = "0.0.0";
+  try {
+    const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+    if (typeof manifest.version === "string" && manifest.version.trim()) {
+      version = manifest.version;
+    }
+  } catch {
+    // Version is informational; the plugin loader only requires the package name and entry.
+  }
+  await mkdir(hostDir, { recursive: true });
+  await writeFile(
+    join(hostDir, "package.json"),
+    `${JSON.stringify(
+      {
+        name: "@earendil-works/pi-coding-agent",
+        version,
+        type: "module",
+        main: "./index.js",
+        exports: { ".": "./index.js" },
+      },
+      null,
+      2,
+    )}\n`,
+  );
+}
+
 export async function bundleAgentRuntime(outputDir = join(packageRoot, "dist-bundle")) {
   await mkdir(dirname(outputDir), { recursive: true });
   const stagingDir = await mkdtemp(join(dirname(outputDir), ".dist-bundle-stage-"));
@@ -55,14 +84,17 @@ export async function bundleAgentRuntime(outputDir = join(packageRoot, "dist-bun
 
   try {
     await build({
-      entryPoints: [join(packageRoot, "src/sidecar.ts")],
+      entryPoints: {
+        sidecar: join(packageRoot, "src/sidecar.ts"),
+        "host-pi/index": join(packageRoot, "src/host-pi.ts"),
+      },
       bundle: true,
       platform: "node",
       format: "esm",
       minify: true,
       splitting: true,
       outdir: stagingDir,
-      entryNames: "sidecar",
+      entryNames: "[dir]/[name]",
       chunkNames: "chunks/[name]-[hash]",
       define: { PI_BUNDLED_NODE: "true" },
       banner: { js: banner },
@@ -70,6 +102,7 @@ export async function bundleAgentRuntime(outputDir = join(packageRoot, "dist-bun
 
     await bundleImageResizeAssets(stagingDir);
     await writeBundlePackageManifest(stagingDir);
+    await writeHostPiPackageManifest(stagingDir);
 
     try {
       await rename(outputDir, backupDir);
