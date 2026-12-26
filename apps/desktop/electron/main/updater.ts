@@ -72,10 +72,10 @@ function createRelocatedUpdater(
   return platform === "win32" ? new RelocatedNsisUpdater(baseCachePath) : null;
 }
 
-export const RELEASES_URL = "https://github.com/hublj/xueer/releases/latest";
+export const RELEASES_URL = "https://github.com/hublj/xueer2/releases/latest";
 
 /**
- * 雪儿：更新 feed 已指向我们自己的仓库（hublj/xueer）。
+ * 雪儿：更新 feed 已指向我们自己的仓库（hublj/xueer2）。
  * 之前关闭通道是为了防止上游 feed 把系统提示词、品牌和界面文案覆盖回原版；
  * 现在 build.publish 与 app-update.yml 都指向我们自己的仓库，恢复检查更新。
  */

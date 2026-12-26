@@ -9,7 +9,7 @@ hero:
   actions:
     - theme: brand
       text: 立即下载
-      link: https://github.com/hublj/xueer/releases/latest
+      link: https://github.com/hublj/xueer2/releases/latest
     - theme: alt
       text: 使用文档
       link: /zh-CN/guide/

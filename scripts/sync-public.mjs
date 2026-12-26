@@ -27,7 +27,7 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const push = process.argv.includes("--push");
 
-const REPO = "hublj/xueer";
+const REPO = "hublj/xueer2";
 const PROXY = "https://gh-proxy.com";
 const CACHE = join(root, ".cache", "public-sync");
 

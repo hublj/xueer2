@@ -9,7 +9,7 @@ hero:
   actions:
     - theme: brand
       text: Download
-      link: https://github.com/hublj/xueer/releases/latest
+      link: https://github.com/hublj/xueer2/releases/latest
     - theme: alt
       text: Documentation
       link: /guide/

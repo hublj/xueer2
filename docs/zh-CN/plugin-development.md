@@ -1231,7 +1231,7 @@ SHA-256 并发布该版本，再把目录与安装包同步到
 
 ## 12. 参考索引
 
-- [示例插件](https://github.com/hublj/nivalis/tree/main/examples/plugins)
+- [示例插件](https://github.com/hublj/xueer2/tree/main/examples/plugins)
 - [插件系统概述](/spec/07-plugins/01-plugin-system)
 - [Manifest Schema](/spec/07-plugins/02-plugin-manifest-schema)
 - [主机 API](/spec/07-plugins/03-plugin-api)
@@ -1239,7 +1239,7 @@ SHA-256 并发布该版本，再把目录与安装包同步到
 - [包装](/spec/07-plugins/06-plugin-packaging)
 - [开发者体验](/spec/07-plugins/10-plugin-devex)
 - [权限](/spec/07-plugins/13-plugin-permissions-matrix)
-- [Hello 参考插件](https://github.com/hublj/nivalis/tree/main/examples/plugins/hello)
+- [Hello 参考插件](https://github.com/hublj/xueer2/tree/main/examples/plugins/hello)
 
 ## 13. 完整 SDK 接口与源码索引
 
