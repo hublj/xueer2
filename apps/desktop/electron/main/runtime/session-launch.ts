@@ -11,6 +11,7 @@ import {
   type UserSubagentDocument,
   visionFromModelConfig,
 } from "@xueer/agent-runtime";
+import { resolvePiPackageExtensions } from "@xueer/agent-runtime/pi-packages";
 import {
   type CommandShellCatalog,
   GEN_UI_DIRECTORY_NAME,
@@ -772,6 +773,33 @@ export function createSessionLaunchRuntime({
         });
       }
     }
+    // Trusted extensions enabled for this project (spec 16 §3.2): plugin
+    // contributions plus Pi npm packages installed in Xueer's own agent dir
+    // (ADR 0356). The set is part of the runtime match, so a change retires
+    // the runtime and the next session picks it up.
+    const pluginTrustedExtensions = plugins
+      .getAgentExtensions()
+      .filter((extension) => pluginActiveInProject(extension.pluginId, projectPath))
+      .map((extension) => ({
+        id: extension.id,
+        entry: extension.entry,
+        label: extension.pluginName,
+        source: "plugin" as const,
+        root: extension.root,
+      }));
+    const piPackageExtensions = await resolvePiPackageExtensions({
+      cwd: projectPath ?? dataDir,
+    }).catch((error: unknown) => {
+      logger.app("plugin", "warn", "pi package extensions failed to resolve", {
+        data: String(error),
+      });
+      return [];
+    });
+    const pluginEntries = new Set(pluginTrustedExtensions.map((extension) => extension.entry));
+    const trustedExtensions = [
+      ...pluginTrustedExtensions,
+      ...piPackageExtensions.filter((extension) => !pluginEntries.has(extension.entry)),
+    ];
     return {
       providerId: provider.id,
       modelId,
@@ -864,18 +892,9 @@ export function createSessionLaunchRuntime({
         // Plugin skills (D174): only the catalog crosses to the sidecar; the
         // document body is fetched on demand through the local `Skill` tool.
         pluginSkills,
-        // Trusted extensions enabled for this project (spec 16 §3.2). The set
-        // is part of the runtime match, so a toggle retires the runtime.
-        trustedExtensions: plugins
-          .getAgentExtensions()
-          .filter((extension) => pluginActiveInProject(extension.pluginId, projectPath))
-          .map((extension) => ({
-            id: extension.id,
-            entry: extension.entry,
-            label: extension.pluginName,
-            source: "plugin" as const,
-            root: extension.root,
-          })),
+        // Plugin extensions plus Pi npm packages installed in Xueer's own
+        // agent dir (ADR 0356). Order is stable: plugins first, packages after.
+        trustedExtensions,
         subagents: subagentDefinitions,
         subagentProviders: subagentBindings.providers,
         subagentModelKeys,

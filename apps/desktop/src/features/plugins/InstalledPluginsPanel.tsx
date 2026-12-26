@@ -17,6 +17,7 @@ import type { ActivationScope } from "@xueer/shared";
 import { GROUP_LABEL_KEYS, TEMPLATE_IDS, showsVerifiedBadge } from "./model";
 import { PluginRowDetails, RatingChip } from "./presentation";
 import type { PluginsPageModel } from "./usePluginsPage";
+import { PiPackagesPanel } from "./PiPackagesPanel";
 import { api } from "../../lib/api";
 
 export function InstalledPluginsPanel({
@@ -48,6 +49,7 @@ export function InstalledPluginsPanel({
             aria-labelledby="plugins-tab-installed"
             className="plugins-panel"
           >
+            <PiPackagesPanel />
             {plugins.length === 0 ? (
               <div className="plugins-empty">
                 <span className="plugins-empty-icon" aria-hidden>

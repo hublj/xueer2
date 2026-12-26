@@ -87,6 +87,9 @@ import type {
   MarketPluginSummary,
   MarketPluginDetail,
   PluginInstallResult,
+  PiPackageInstallResult,
+  PiPackageListResult,
+  PiPackageRemoveResult,
   PluginInstallProgress,
   PluginReviewPage,
   PluginReviewQuery,
@@ -1804,6 +1807,12 @@ export const api = {
             | { state: "failed"; error: string; reason?: "npm-unavailable" };
         }
     >(IPC.invoke.pluginImportExtension),
+  /** Pi npm packages installed through Pi's package manager (ADR 0356). */
+  listPiPackages: () => invoke<PiPackageListResult>(IPC.invoke.piPackagesList),
+  installPiPackage: (source: string) =>
+    invoke<PiPackageInstallResult>(IPC.invoke.piPackagesInstall, { source }),
+  removePiPackage: (source: string) =>
+    invoke<PiPackageRemoveResult>(IPC.invoke.piPackagesRemove, { source }),
   runExtensionCommand: (input: { sessionId: string; name: string; args: string }) =>
     invoke<{ ok: boolean }>(IPC.invoke.extensionsCommandRun, input),
   respondExtensionPrompt: (response: TrustedExtensionUiPromptResponse) =>

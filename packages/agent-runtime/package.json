@@ -21,6 +21,10 @@
     "./system-proxy-relay": {
       "types": "./dist/system-proxy-relay.d.ts",
       "import": "./dist/system-proxy-relay.js"
+    },
+    "./pi-packages": {
+      "types": "./dist/pi-packages.d.ts",
+      "import": "./dist/pi-packages.js"
     }
   },
   "scripts": {

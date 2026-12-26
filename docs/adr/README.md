@@ -430,3 +430,4 @@ git history.
 | opt-in-background-job-continuation | [Opt-in background job continuation](opt-in-background-job-continuation.md) | Proposed (#2143) |
 | plugin-turn-observation-model-context-and-suggestion-targets | [Publish turn observations, scoped model context, and Composer suggestion targets](plugin-turn-observation-model-context-and-suggestion-targets.md) | Accepted (#2470) |
 | 0355 | [Vendor the Pi kernel source so a kernel upgrade is copy-and-test](0355-vendored-pi-kernel-source.md) | Accepted (2.0, xueer2) |
+| 0356 | [Pi npm packages are a second trusted-extension source](0356-pi-npm-packages-after-vendored-kernel.md) | Accepted (2.0, xueer2) |

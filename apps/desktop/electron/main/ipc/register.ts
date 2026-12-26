@@ -6,6 +6,7 @@ import type { AgentSidecar } from "../agent-sidecar";
 import type { HostProcess } from "../host-process";
 import { ROUTE_LOCAL, type BackendRouter } from "../remote/backend-router";
 import { registerAgentExtensionIpc } from "../agent-extensions-ipc";
+import { registerPiPackagesIpc } from "../pi-packages-ipc";
 import { readNpmPath, writeNpmPath } from "../npm-preferences";
 import { registerAgentIpc } from "./agent-ipc";
 import { registerAppIpc } from "./app-ipc";
@@ -446,6 +447,10 @@ export function registerIpcHandlers(dependencies: RegisterIpcDependencies) {
       if (!currentSidecar) throw new Error("agent sidecar unavailable");
       return currentSidecar.call<{ handled: boolean }>("extensions.command.run", input);
     },
+  });
+  registerPiPackagesIpc({
+    handle,
+    getNpmPath: () => readNpmPath(dataDir),
   });
   registerAgentIpc({
     registrar,

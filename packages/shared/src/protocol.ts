@@ -399,6 +399,10 @@ export const IPC = {
     pluginComposerTransform: "xueer/plugin/composerTransform",
     /** Plugin-contributed agent extensions (D387/D388, ADR 0214). */
     pluginImportExtension: "xueer/plugin/importExtension",
+    /** Pi npm packages installed through Pi's package manager (ADR 0356). */
+    piPackagesList: "xueer/piPackages/list",
+    piPackagesInstall: "xueer/piPackages/install",
+    piPackagesRemove: "xueer/piPackages/remove",
     extensionsCommandRun: "xueer/extensions/commands/run",
     extensionsUiRespond: "xueer/extensions/ui/respond",
     pluginLoadDev: "xueer/plugin/loadDev",

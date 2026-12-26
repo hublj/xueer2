@@ -39,8 +39,10 @@ so it is neither an `ExtensionAPI` member nor a row in the §5 support matrix.
 
 ## 2. Positioning and trust model
 
-1. Agent extensions are installed, enabled, scoped, updated, and removed as
-   part of their plugin. There is no second list, store, or settings page.
+1. Plugin-contributed agent extensions are installed, enabled, scoped, updated,
+   and removed as part of their plugin; there is no second plugin list, store,
+   or settings page for them. Pi npm packages (§3.3, ADR 0356) are a separate
+   source listed in their own section of the Plugins page.
 2. An agent extension is trusted code. It executes inside the Agent sidecar,
    which already holds the bash, edit, and write tools, so granting the
    `agent.extension` permission grants exactly what running the agent already
@@ -212,6 +214,20 @@ registry-resolved npm lockfiles, rejects unsafe package locations and nested
 dependency specs, disables git resolution, and isolates npm's config/cache from
 the user's credentials and proxy settings. Importing a package does not promise
 that every third-party extension dependency can execute.
+
+### 3.3 Pi npm packages (ADR 0356)
+
+A second, coexisting source: packages installed through Pi's own
+`DefaultPackageManager` in Xueer's agent directory (`~/.xueer/agent`), never
+`~/.pi`. Only user-scope npm sources are accepted, persisted in Pi's
+`<agentDir>/settings.json` `packages` list, and installed with
+`--ignore-scripts`. At session launch, enabled user-scope extension entries
+that resolve inside the agent directory become trusted extension specs
+(`source: "user"`, id `pi-package:<realpath>`), appended after plugin
+contributions and deduplicated by entry path. Installing is the trust
+decision; new sessions pick the package up. Plugins page section
+`PiPackagesPanel` and `pnpm pi:add` / `pnpm pi:remove` / `pnpm pi:list` share
+`@xueer/agent-runtime/pi-packages`.
 
 ## 4. Loading and runtime
 
@@ -503,6 +519,9 @@ No host-core RPC method, protocol version, or SQLite schema changes in v1.
 | Channel | Direction | Purpose |
 |---|---|---|
 | `plugin/importExtension` | request | Native picker, generate the plugin, register it as a development plugin |
+| `piPackages/list` | request | List Pi npm packages in Xueer's agent dir, resolved under user scope |
+| `piPackages/install` | request | Install and persist one npm package source, then return the refreshed list |
+| `piPackages/remove` | request | Uninstall and remove one package source, then return the refreshed list |
 | `extensions/commands/run` | request | Run a registered command in the active session |
 | `extensions/ui/respond` | request | Answer a pending prompt |
 | `extensions/ui/prompt` | event | A prompt is pending |
@@ -527,6 +546,9 @@ The Plugins page shows agent extensions on the owning plugin's row:
   API calls with counts, rejected registrations, handler timeouts.
 - "Import pi extension" in the page's overflow actions, guarded by a confirm
   that states what the grant means.
+- A "Pi plugins (npm)" section on the installed tab (ADR 0356) lists Pi npm
+  packages from Xueer's agent directory and installs/uninstalls them; it is
+  separate from plugin rows and does not change their columns.
 
 ## 12. Phasing
 
@@ -535,6 +557,7 @@ The Plugins page shows agent extensions on the owning plugin's row:
 | v1 | Loader, Runner per session, support matrix, events, tools, commands, UI bridge | Shipped (D387) |
 | v1.1 | Modules become `contributes.agentExtensions` with the `agent.extension` grant; import of pi CLI extensions as development plugins; the standalone registry and settings tab are removed | Shipped (D388) |
 | v1.1 amendment | Plugin-owned custom agents via `registerAgent`, provider compatibility alias, redacted model registry, idle-only session binding and restore through `extension-agent:` ids | Implemented (D426 / ADR 0258) |
+| v2 (xueer2) | Pi npm packages coexist as a second trusted-extension source: Plugins page section, IPC, CLI, session-launch resolution (§3.3) | Implemented (ADR 0356) |
 | v2 | Custom session entries (`sendMessage`, `appendEntry`) with a schema bump and a generic renderer, `sessionManager` read shim, `switchSession`, editor read and write, autocomplete providers, `registerShortcut`, markdown transformers | Planned, needs a decision on entry persistence and compaction |
 | v3 | Read-only hints from the pi CLI's `settings.json`, unified skill and prompt discovery, remote-control routing for prompts, marketplace listing | Not scheduled |
 
