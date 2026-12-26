@@ -4,6 +4,7 @@ import { basename, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentSession, ModelRuntime, SessionManager, SettingsManager } from "@earendil-works/pi-coding-agent";
 import { createAssistantMessageEventStream, PI_ATTRIBUTION, type AssistantMessage } from "@earendil-works/pi-ai";
+import { PI_KERNEL_VERSION } from "@xueer/shared";
 import { Type } from "typebox";
 import { NativePiSessionService } from "./native-pi-session.js";
 import {
@@ -505,10 +506,12 @@ function fauxModelRuntime() {
 }
 
 describe("native continuation review regressions", () => {
-  it.each([true, false])("uses the native SDK telemetry preference for 1.5 attribution (%s)", async (enabled) => {
+  it.each([true, false])("loads legacy telemetry settings and uses the Pi 1.12 native client identity (%s)", async (enabled) => {
     const f = await configuredFixture();
     const settingsPath = join(f.agentDir, "settings.json");
     const settings = JSON.parse(readFileSync(settingsPath, "utf8")) as Record<string, unknown>;
+    // Pi 1.12 removed the setting; legacy settings files must still load and
+    // the SDK's current identity replaces the old telemetry-controlled one.
     writeFileSync(settingsPath, JSON.stringify({ ...settings, enableInstallTelemetry: enabled }));
     const identities: unknown[] = [];
     vi.spyOn(ModelRuntime.prototype, "streamSimple").mockImplementation((_model, _context, options) => {
@@ -524,8 +527,9 @@ describe("native continuation review regressions", () => {
       expect(identities).toHaveLength(1);
       expect(identities[0]).toMatchObject({
         userAgent: "detailed",
-        version: "1.5.2",
-        attribution: enabled ? PI_ATTRIBUTION : null,
+        version: PI_KERNEL_VERSION,
+        client: "pi-coding-agent",
+        attribution: PI_ATTRIBUTION,
       });
     } finally {
       service.disposeAll();

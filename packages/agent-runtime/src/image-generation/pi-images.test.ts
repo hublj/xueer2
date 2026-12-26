@@ -30,6 +30,29 @@ it("dispatches native OpenRouter through Pi once, preserving every image, text a
   expect(operations[0]).toMatchObject({ text: ["Two views"], responseId: "response-1", usage: { inputTokens: 10, outputTokens: 20 } });
 });
 
+it("uses the Pi 1.12 /images adapter for models cataloged on the newer OpenRouter image API", async () => {
+  const known = openrouterProvider().getAllModels!().find(
+    (model): model is ImageModel<string> => model.type === "image" && model.api === "openrouter-images",
+  );
+  expect(known).toBeDefined();
+  const transport = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ data: [{ b64_json: png, media_type: "image/png" }] }));
+  const results = await generateImageBatch({
+    endpoint: { ...endpoint, vendorKey: "openrouter", modelId: known!.id, nativeModel: known },
+    input: {
+      params: { watermark: false },
+      items: [{ prompt: "draw", params: { model: "override", prompt: "hijack", response_format: "url", input_references: [] } }],
+    },
+    signal: signal(), save, fetchImpl: transport,
+  });
+  expect(results[0]?.status).toBe("succeeded");
+  expect(String(transport.mock.calls[0][0])).toContain("/images");
+  expect(String(transport.mock.calls[0][0])).not.toContain("/chat/completions");
+  const body = JSON.parse(String(transport.mock.calls[0][1]?.body));
+  expect(body).toMatchObject({ model: known!.id, prompt: "draw", response_format: "b64_json", watermark: false });
+  expect(body.stream).toBeUndefined();
+  expect(body.input_references).toBeUndefined();
+});
+
 it("never retries native billable failures or falls back to the OpenAI adapter", async () => {
   for (const status of [401, 429, 500]) {
     const transport = vi.fn<typeof fetch>().mockImplementation(async () => new Response("secret", { status }));

@@ -3723,7 +3723,7 @@ PowerShell-launched fixture; activation must not restore the native outline.
   same runtime version facts.
 - **Steps:**
   1. Open Settings → Version. Confirm the hero shows the running app version
-     (2.0.0), bundled Pi kernel version (1.5.2), host-core version and protocol.
+     (2.0.0), bundled Pi kernel version (1.12.0), host-core version and protocol.
   2. Confirm the Kernel check card lists Kernel source, Kernel version,
      Runtime capabilities and Handshake protocol, all passing for a healthy
      install; press Check again and confirm the checked-at time updates.

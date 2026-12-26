@@ -26,9 +26,10 @@ upstream release (ADR 0355); `pnpm check:pi-kernel` verifies the layout.
   behavior, and forwarding `serviceTier` through `streamSimple` for Fast mode
   (ADR 0334), remain covered by Xueer's pi-ai patch and contract tests.
 - Agent Runtime and subagents pass an explicit client identity: pi-ai keeps its
-  detailed versioned `User-Agent`, while `attribution: null` suppresses
-  pi-agent-core's default Pi attribution headers for OpenRouter, NVIDIA, and
-  OpenCode requests.
+  detailed, versioned `User-Agent`, with `client: "pi-ai"` on first-party
+  pi.dev requests, while `attribution: null` suppresses pi-agent-core's
+  default Pi attribution headers for OpenRouter, NVIDIA, and OpenCode
+  requests.
 - Rust `host-core` remains the sole owner of SQLite and authoritative durable
   session state. The Node sidecar asks it to persist checkpoints and tool
   outcomes through the existing RPC contract.
@@ -39,11 +40,13 @@ upstream release (ADR 0355); `pnpm check:pi-kernel` verifies the layout.
   shim from `extensions/loader.ts`. The normal Desktop agent runtime,
   host-core checkpoint-compaction path, and durable session store do not use
   the package's AgentSession.
-- Native Pi sessions use pi-coding-agent's SDK-managed identity, whose
-  attribution follows that SDK's install-telemetry setting. The Desktop-owned
-  main and delegated Agent paths use the explicit identity above.
+- Native Pi sessions use pi-coding-agent's SDK-managed identity. Pi 1.12
+  removed install telemetry and the old `enableInstallTelemetry` switch;
+  legacy settings files still load, and native sessions send the SDK's
+  built-in Pi attribution. The Desktop-owned main and delegated Agent paths
+  use the explicit identity above.
 
-The extension shim is a versioned compatibility subset, not the full 1.5.2
+The extension shim is a versioned compatibility subset, not the full 1.12
 coding-agent API. Its legacy `VERSION` marker remains sourced from
 `TRUSTED_EXTENSION_KERNEL_VERSION` and intentionally identifies the modeled
 0.87.1 extension surface.

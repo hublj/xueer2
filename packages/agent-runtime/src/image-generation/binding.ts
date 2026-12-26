@@ -1,4 +1,5 @@
 import type { ImageApi, ImageModel, Models } from "@earendil-works/pi-ai";
+import * as openrouterChatImages from "@earendil-works/pi-ai/api/openrouter-chat-images";
 import * as openrouterImages from "@earendil-works/pi-ai/api/openrouter-images";
 import { createAccountModels, type RuntimeProviderConfig } from "../provider-binding.js";
 import { CODEX_IMAGE_VENDOR_KEY, type ImageProviderProtocol } from "@xueer/shared";
@@ -50,6 +51,13 @@ function isCodexImageEndpoint(endpoint: ImageEndpoint): boolean {
     endpoint.vendorKey?.trim() === CODEX_IMAGE_VENDOR_KEY;
 }
 
+const OPENROUTER_IMAGES_API = "openrouter-images";
+const OPENROUTER_CHAT_IMAGES_API = "openrouter-chat-images";
+
+function isOpenRouterImageApi(api: string | undefined): api is typeof OPENROUTER_IMAGES_API | typeof OPENROUTER_CHAT_IMAGES_API {
+  return api === OPENROUTER_IMAGES_API || api === OPENROUTER_CHAT_IMAGES_API;
+}
+
 /** An explicitly marked legacy image binding is an operation override, not chat capability inference. */
 export function createImageBinding(endpoint: ImageEndpoint, downloads: ImageDownloadOptions = {}): ImageBinding {
   const providerId = endpoint.vendorKey?.trim() || endpoint.providerId || "xueer-images";
@@ -58,16 +66,32 @@ export function createImageBinding(endpoint: ImageEndpoint, downloads: ImageDown
   // catalog only describes the legacy chat-provider binding.
   const protocol = endpoint.protocol;
   const known = codexImages || protocol ? undefined : endpoint.nativeModel;
-  if (known && (known.type !== "image" || known.id !== endpoint.modelId || known.api !== "openrouter-images" && known.api !== OPENAI_IMAGES_API))
+  if (
+    known &&
+    (known.type !== "image" ||
+      known.id !== endpoint.modelId ||
+      (!isOpenRouterImageApi(known.api) && known.api !== OPENAI_IMAGES_API))
+  )
     throw imageError("IMAGE_MODEL_UNAVAILABLE");
-  const native = !protocol && (known?.api === "openrouter-images" || providerId === "openrouter");
+  // Pi 1.12 split OpenRouter image models into the chat-completions API
+  // (`openrouter-chat-images`) and the newer `POST /images` API
+  // (`openrouter-images`). Preserve the catalog model's own API; custom
+  // OpenRouter models without a catalog entry keep the legacy chat wire shape.
+  const nativeApi = protocol
+    ? undefined
+    : known
+      ? (isOpenRouterImageApi(known.api) ? known.api : undefined)
+      : providerId === "openrouter"
+        ? OPENROUTER_CHAT_IMAGES_API
+        : undefined;
   // OAuth must have an actual image operation, not an invented entitlement:
-  // OpenRouter's native one, or the Codex routes behind the account's token.
+  // OpenRouter's native ones, or the Codex routes behind the account's token.
   const oauthImageApi = codexImages
     ? !!endpoint.resolveAuth
-    : known?.api === "openrouter-images" && !!endpoint.resolveAuth;
+    : known !== undefined && isOpenRouterImageApi(known.api) && !!endpoint.resolveAuth;
   if (endpoint.authKind === "oauth" && !oauthImageApi)
     throw imageError("IMAGE_AUTH_UNSUPPORTED");
+  const modelApi = nativeApi ?? OPENAI_IMAGES_API;
   const model: ImageModel<ImageApi> = {
     ...(known ?? {
       type: "image", name: endpoint.modelId, input: ["text", "image"], output: ["image", "text"],
@@ -75,7 +99,7 @@ export function createImageBinding(endpoint: ImageEndpoint, downloads: ImageDown
       cost: { input: NaN, output: NaN, cacheRead: NaN, cacheWrite: NaN },
     }),
     id: endpoint.modelId, provider: providerId,
-    api: native ? "openrouter-images" : OPENAI_IMAGES_API,
+    api: modelApi,
     baseUrl: codexImages ? codexImagesBaseUrl(endpoint.baseUrl) : endpoint.baseUrl,
     headers: endpoint.headers,
   };
@@ -87,9 +111,11 @@ export function createImageBinding(endpoint: ImageEndpoint, downloads: ImageDown
   }, {
     models: [model],
     images: {
-      [model.api]: native
+      [model.api]: nativeApi === OPENROUTER_IMAGES_API
         ? openrouterImages
-        : openAIImagesAdapter(downloads, imageTransport(protocol, codexImages)),
+        : nativeApi === OPENROUTER_CHAT_IMAGES_API
+          ? openrouterChatImages
+          : openAIImagesAdapter(downloads, imageTransport(protocol, codexImages)),
     },
   });
   return { models, model, accountId: endpoint.providerId };

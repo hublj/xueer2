@@ -2,6 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Type } from "typebox";
 import type { AgentEventEnvelope } from "@xueer/shared";
 import { DesktopAgentRuntime } from "./runtime.js";
+// Warm the lazily loaded chat-completions adapter: with fake timers the test
+// advances virtual time only, so first-use module loading would never finish.
+import "@earendil-works/pi-ai/api/openai-completions";
 import { SubagentRun } from "./subagent.js";
 import type { RuntimeProviderConfig } from "./provider-binding.js";
 

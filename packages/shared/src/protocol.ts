@@ -7,7 +7,7 @@ export const APP_VERSION = "2.0.0";
  * Vendored Pi kernel version. Kept in sync with vendor/pi/upstream.json by
  * `pnpm check:pi-kernel` and rewritten by `pnpm kernel:upgrade`.
  */
-export const PI_KERNEL_VERSION = "1.5.2";
+export const PI_KERNEL_VERSION = "1.12.0";
 export const PI_KERNEL_PACKAGES = [
   "pi-agent-core",
   "pi-ai",

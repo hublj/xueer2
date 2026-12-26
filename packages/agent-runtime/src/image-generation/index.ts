@@ -20,16 +20,25 @@ export { createImageBinding, type ImageBinding, type ImageEndpoint } from "./bin
 const IMAGE_REQUEST_USER_AGENT = "Xueer/1.0";
 
 /**
- * Merge free-form provider params into a native OpenRouter chat-completions
- * payload. Caller params may adjust any vendor field; the request identity and
- * prompt messages stay runtime-owned.
+ * Merge free-form provider params into a native OpenRouter image payload.
+ * Caller params may adjust any vendor field; the request identity and prompt
+ * fields stay runtime-owned. Pi 1.12 splits the payloads across the legacy
+ * chat-completions API and the newer `/images` API.
  */
-function mergeNativeImagePayload(payload: unknown, params: Record<string, unknown>): unknown {
+function mergeNativeImagePayload(
+  payload: unknown,
+  params: Record<string, unknown>,
+  api: "openrouter-images" | "openrouter-chat-images",
+): unknown {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) return payload;
   const base = payload as Record<string, unknown>;
   const merged: Record<string, unknown> = { ...base, ...params };
-  for (const key of ["model", "messages", "stream"] as const) {
+  const ownedKeys = api === "openrouter-images"
+    ? ["model", "prompt", "response_format", "input_references"]
+    : ["model", "messages", "stream"];
+  for (const key of ownedKeys) {
     if (key in base) merged[key] = base[key];
+    else delete merged[key];
   }
   return merged;
 }
@@ -68,6 +77,12 @@ export async function generateImageBatch(options: {
   const binding = options.binding ?? (options.endpoint && createImageBinding(options.endpoint, options.downloadOptions));
   if (!binding) throw imageError("IMAGE_MODEL_UNAVAILABLE");
   const results: GeneratedImageResult[][] = Array.from({ length: prompts.length }, () => []);
+  const nativeImageApi: "openrouter-images" | "openrouter-chat-images" | undefined =
+    binding.model.api === "openrouter-images"
+      ? "openrouter-images"
+      : binding.model.api === "openrouter-chat-images"
+        ? "openrouter-chat-images"
+        : undefined;
   let next = 0;
   let authFailed = false;
   const worker = async () => {
@@ -99,8 +114,8 @@ export async function generateImageBatch(options: {
           // metadata and the native OpenRouter adapter through its payload hook.
           ...(item.params ? {
             metadata: { [IMAGE_PROVIDER_PARAMS_METADATA_KEY]: item.params },
-            ...(binding.model.api === "openrouter-images"
-              ? { onPayload: (payload: unknown) => mergeNativeImagePayload(payload, item.params!) }
+            ...(nativeImageApi
+              ? { onPayload: (payload: unknown) => mergeNativeImagePayload(payload, item.params!, nativeImageApi) }
               : {}),
           } : {}),
           // Host request policy, not a competing implementation of the native wire protocol.

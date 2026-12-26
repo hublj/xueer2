@@ -1,5 +1,5 @@
 diff --git a/dist/core/agent-session.js b/dist/core/agent-session.js
-index d67feeb70a00ff60a93583bf4ffb79a3d780fa9b..de9958124712d6326b21fb1585da1a90e09b9849 100644
+index 71fa089..10d902b 100644
 --- a/dist/core/agent-session.js
 +++ b/dist/core/agent-session.js
 @@ -79,10 +79,10 @@ function withoutDeletedHeaders(headers) {
@@ -15,7 +15,7 @@ index d67feeb70a00ff60a93583bf4ffb79a3d780fa9b..de9958124712d6326b21fb1585da1a90
      }
      return tokens;
  }
-@@ -473,7 +473,7 @@ export class AgentSession {
+@@ -520,7 +520,7 @@ export class AgentSession {
      _exceedsCompactionThreshold(model, projection) {
          if (model.contextWindow <= 0)
              return false;
@@ -24,7 +24,7 @@ index d67feeb70a00ff60a93583bf4ffb79a3d780fa9b..de9958124712d6326b21fb1585da1a90
      }
      async _compactBeforeNextAssistantResponse(context) {
          const projection = this.sessionManager.buildSessionProjection();
-@@ -645,7 +645,7 @@ export class AgentSession {
+@@ -692,7 +692,7 @@ export class AgentSession {
                      entryId = manager.appendContextEdit(draft.targetId, draft.replacement);
                      break;
                  case "compaction": {
@@ -33,7 +33,7 @@ index d67feeb70a00ff60a93583bf4ffb79a3d780fa9b..de9958124712d6326b21fb1585da1a90
                      entryId = manager.appendCompaction(draft.summary, draft.firstKeptEntryId, tokensBefore, draft.details, true, draft.usage);
                      break;
                  }
-@@ -2336,7 +2336,7 @@ export class AgentSession {
+@@ -2430,7 +2430,7 @@ export class AgentSession {
              }
              const settings = this.settingsManager.getCompactionSettings(model);
              const pathEntries = this.sessionManager.getBranch();
@@ -42,7 +42,7 @@ index d67feeb70a00ff60a93583bf4ffb79a3d780fa9b..de9958124712d6326b21fb1585da1a90
              if (!preparation) {
                  // Check why we can't compact
                  const lastEntry = pathEntries[pathEntries.length - 1];
-@@ -2393,7 +2393,7 @@ export class AgentSession {
+@@ -2487,7 +2487,7 @@ export class AgentSession {
              this.sessionManager.appendCompaction(summary, firstKeptEntryId, tokensBefore, details, fromExtension, usage);
              const newEntries = this.sessionManager.getEntries();
              this._refreshFinalizedContext();
@@ -51,7 +51,7 @@ index d67feeb70a00ff60a93583bf4ffb79a3d780fa9b..de9958124712d6326b21fb1585da1a90
              // Get the saved compaction entry for the extension event
              const savedCompactionEntry = newEntries.find((e) => e.type === "compaction" && e.summary === summary);
              if (this._extensionRunner && savedCompactionEntry) {
-@@ -2576,11 +2576,11 @@ export class AgentSession {
+@@ -2670,11 +2670,11 @@ export class AgentSession {
          const hasContextEdits = projection.entries.some((entry) => entry.sourceEntry.type === "context_edit");
          const directContextTokens = assistantMessage.usage ? calculateContextTokens(assistantMessage.usage) : 0;
          if (hasContextEdits) {
@@ -65,7 +65,7 @@ index d67feeb70a00ff60a93583bf4ffb79a3d780fa9b..de9958124712d6326b21fb1585da1a90
              // Without provider usage, estimate.tokens is the pure message-size estimate.
              // Only usage-backed estimates need the stale pre-compaction check.
              if (estimate.lastUsageIndex !== null) {
-@@ -2626,7 +2626,7 @@ export class AgentSession {
+@@ -2720,7 +2720,7 @@ export class AgentSession {
                  return false;
              }
              const pathEntries = this.sessionManager.getBranch();
@@ -74,7 +74,7 @@ index d67feeb70a00ff60a93583bf4ffb79a3d780fa9b..de9958124712d6326b21fb1585da1a90
              if (!preparation) {
                  return false;
              }
-@@ -2682,7 +2682,7 @@ export class AgentSession {
+@@ -2776,7 +2776,7 @@ export class AgentSession {
              this.sessionManager.appendCompaction(summary, firstKeptEntryId, tokensBefore, details, fromExtension, usage);
              const newEntries = this.sessionManager.getEntries();
              this._refreshFinalizedContext();
@@ -83,7 +83,7 @@ index d67feeb70a00ff60a93583bf4ffb79a3d780fa9b..de9958124712d6326b21fb1585da1a90
              // Get the saved compaction entry for the extension event
              const savedCompactionEntry = newEntries.find((e) => e.type === "compaction" && e.summary === summary);
              if (this._extensionRunner && savedCompactionEntry) {
-@@ -3631,7 +3631,7 @@ export class AgentSession {
+@@ -3714,7 +3714,7 @@ export class AgentSession {
              if (!hasPostCompactionUsage)
                  return { tokens: null, contextWindow, percent: null };
          }
@@ -93,7 +93,7 @@ index d67feeb70a00ff60a93583bf4ffb79a3d780fa9b..de9958124712d6326b21fb1585da1a90
          return {
              tokens: estimate.tokens,
 diff --git a/dist/core/bug-report.js b/dist/core/bug-report.js
-index bc4af31b57f4a8696a68d4f2a529a26669955382..24a4f8e28624523112cac6c73464e93fb650f03a 100644
+index bc4af31..24a4f8e 100644
 --- a/dist/core/bug-report.js
 +++ b/dist/core/bug-report.js
 @@ -232,12 +232,12 @@ Numbered list, as specific as the transcript allows.
@@ -121,7 +121,7 @@ index bc4af31b57f4a8696a68d4f2a529a26669955382..24a4f8e28624523112cac6c73464e93f
      const prompt = [
          messages.length < options.messages.length
 diff --git a/dist/core/compaction/branch-summarization.d.ts b/dist/core/compaction/branch-summarization.d.ts
-index 4203f63b0f3d8d40421e6f6555e2ed2d6a189254..8d8a995ac0d112a28c69de407991b3215a951514 100644
+index bd42640..d12505b 100644
 --- a/dist/core/compaction/branch-summarization.d.ts
 +++ b/dist/core/compaction/branch-summarization.d.ts
 @@ -6,7 +6,7 @@
@@ -143,10 +143,10 @@ index 4203f63b0f3d8d40421e6f6555e2ed2d6a189254..8d8a995ac0d112a28c69de407991b321
   * Generate a summary of abandoned branch entries.
   *
 diff --git a/dist/core/compaction/branch-summarization.js b/dist/core/compaction/branch-summarization.js
-index 9952cf5caeebb5d26782b7f0368175ffa41ec31d..22b959b2fbb956fd91eecc38d9c1f8cfff9dabdc 100644
+index 43773bd..cb9bc2a 100644
 --- a/dist/core/compaction/branch-summarization.js
 +++ b/dist/core/compaction/branch-summarization.js
-@@ -98,7 +98,7 @@ function getMessageFromEntry(entry, edit) {
+@@ -99,7 +99,7 @@ function getMessageFromEntry(entry, edit) {
   * @param entries - Entries in chronological order
   * @param tokenBudget - Maximum tokens to include (0 = no limit)
   */
@@ -155,7 +155,7 @@ index 9952cf5caeebb5d26782b7f0368175ffa41ec31d..22b959b2fbb956fd91eecc38d9c1f8cf
      const messages = [];
      const fileOps = createFileOps();
      let totalTokens = 0;
-@@ -134,7 +134,7 @@ export function prepareBranchEntries(entries, tokenBudget = 0) {
+@@ -135,7 +135,7 @@ export function prepareBranchEntries(entries, tokenBudget = 0) {
              continue;
          // Extract file ops from assistant messages (tool calls)
          extractFileOpsFromMessage(message, fileOps);
@@ -164,7 +164,7 @@ index 9952cf5caeebb5d26782b7f0368175ffa41ec31d..22b959b2fbb956fd91eecc38d9c1f8cf
          // Check budget before adding
          if (tokenBudget > 0 && totalTokens + tokens > tokenBudget) {
              // If this is a summary entry, try to fit it anyway as it's important context
-@@ -198,7 +198,7 @@ export async function generateBranchSummary(entries, options) {
+@@ -199,7 +199,7 @@ export async function generateBranchSummary(entries, options) {
      // Token budget = context window minus reserved space for prompt + response
      const contextWindow = model.contextWindow || 128000;
      const tokenBudget = contextWindow - reserveTokens;
@@ -174,7 +174,7 @@ index 9952cf5caeebb5d26782b7f0368175ffa41ec31d..22b959b2fbb956fd91eecc38d9c1f8cf
          return { summary: "No content to summarize" };
      }
 diff --git a/dist/core/compaction/compaction.d.ts b/dist/core/compaction/compaction.d.ts
-index 4c2a2703b8573db5ea1975276fef5bdea5a4990a..ba84715c1565bb2145d7ee9b7616080310a76530 100644
+index 4c2a270..ba84715 100644
 --- a/dist/core/compaction/compaction.d.ts
 +++ b/dist/core/compaction/compaction.d.ts
 @@ -6,7 +6,7 @@
@@ -229,7 +229,7 @@ index 4c2a2703b8573db5ea1975276fef5bdea5a4990a..ba84715c1565bb2145d7ee9b76160803
   * Generate summaries for compaction using prepared data.
   * Returns CompactionResult - SessionManager adds uuid/parentUuid when saving.
 diff --git a/dist/core/compaction/compaction.js b/dist/core/compaction/compaction.js
-index 9b1a409d96b39413d8598c79f14fee72f4cd533c..95f9b8fb0f6e64f23e6923a7b87b02a518e7b1f9 100644
+index 495f1ad..d82e3eb 100644
 --- a/dist/core/compaction/compaction.js
 +++ b/dist/core/compaction/compaction.js
 @@ -4,8 +4,10 @@
@@ -358,7 +358,7 @@ index 9b1a409d96b39413d8598c79f14fee72f4cd533c..95f9b8fb0f6e64f23e6923a7b87b02a5
              chars = estimateTextAndImageContentChars(message.content);
              return Math.ceil(chars / 4);
          }
-@@ -248,7 +217,7 @@ export function estimateTokens(message) {
+@@ -251,7 +220,7 @@ export function estimateTokens(message) {
              return Math.ceil(chars / 4);
          }
      }
@@ -367,7 +367,7 @@ index 9b1a409d96b39413d8598c79f14fee72f4cd533c..95f9b8fb0f6e64f23e6923a7b87b02a5
  }
  function isCutPointMessage(message) {
      switch (message.role) {
-@@ -331,7 +300,7 @@ export function findTurnStartIndex(entries, entryIndex, startIndex) {
+@@ -334,7 +303,7 @@ export function findTurnStartIndex(entries, entryIndex, startIndex) {
   *
   * Only considers entries between `startIndex` and `endIndex` (exclusive).
   */
@@ -376,7 +376,7 @@ index 9b1a409d96b39413d8598c79f14fee72f4cd533c..95f9b8fb0f6e64f23e6923a7b87b02a5
      const cutPoints = findValidCutPoints(entries, startIndex, endIndex);
      if (cutPoints.length === 0) {
          return { firstKeptEntryIndex: startIndex, turnStartIndex: -1, isSplitTurn: false };
-@@ -341,7 +310,7 @@ export function findCutPoint(entries, startIndex, endIndex, keepRecentTokens) {
+@@ -344,7 +313,7 @@ export function findCutPoint(entries, startIndex, endIndex, keepRecentTokens) {
      let cutIndex = cutPoints[0]; // Default: keep from first message (not header)
      for (let i = endIndex - 1; i >= startIndex; i--) {
          const entry = entries[i];
@@ -385,7 +385,7 @@ index 9b1a409d96b39413d8598c79f14fee72f4cd533c..95f9b8fb0f6e64f23e6923a7b87b02a5
          if (messageTokens === 0)
              continue;
          accumulatedTokens += messageTokens;
-@@ -552,7 +521,7 @@ function findProjectedTurnStartIndex(entries, entryIndex, startIndex) {
+@@ -555,7 +524,7 @@ function findProjectedTurnStartIndex(entries, entryIndex, startIndex) {
      }
      return -1;
  }
@@ -394,7 +394,7 @@ index 9b1a409d96b39413d8598c79f14fee72f4cd533c..95f9b8fb0f6e64f23e6923a7b87b02a5
      const cutPoints = [];
      for (let i = startIndex; i < endIndex; i++) {
          const entry = entries[i];
-@@ -566,7 +535,7 @@ function findProjectedCutPoint(entries, startIndex, endIndex, keepRecentTokens)
+@@ -569,7 +538,7 @@ function findProjectedCutPoint(entries, startIndex, endIndex, keepRecentTokens)
      let exceededBudget = false;
      let cutIndex = cutPoints[0];
      for (let i = endIndex - 1; i >= startIndex; i--) {
@@ -403,7 +403,7 @@ index 9b1a409d96b39413d8598c79f14fee72f4cd533c..95f9b8fb0f6e64f23e6923a7b87b02a5
          if (messageTokens === 0)
              continue;
          accumulatedTokens += messageTokens;
-@@ -606,7 +575,7 @@ function findProjectedCutPoint(entries, startIndex, endIndex, keepRecentTokens)
+@@ -609,7 +578,7 @@ function findProjectedCutPoint(entries, startIndex, endIndex, keepRecentTokens)
          isSplitTurn: !startsTurn && turnStartIndex !== -1,
      };
  }
@@ -412,7 +412,7 @@ index 9b1a409d96b39413d8598c79f14fee72f4cd533c..95f9b8fb0f6e64f23e6923a7b87b02a5
      if (pathEntries.length > 0 && pathEntries[pathEntries.length - 1].type === "compaction") {
          return undefined;
      }
-@@ -624,8 +593,8 @@ export function prepareCompaction(pathEntries, settings) {
+@@ -627,8 +596,8 @@ export function prepareCompaction(pathEntries, settings) {
          boundaryStart = prevCompactionIndex + 1;
      }
      const boundaryEnd = projectedEntries.length;
@@ -424,7 +424,7 @@ index 9b1a409d96b39413d8598c79f14fee72f4cd533c..95f9b8fb0f6e64f23e6923a7b87b02a5
      if (!firstKeptEntry?.id)
          return undefined;
 diff --git a/dist/core/compaction/utils.js b/dist/core/compaction/utils.js
-index 94da1909f2f2c850bee737b4cd2d12c4a1caf9ec..c265d5ea3b2ac99041c3ede42d192e5aab8221b8 100644
+index 94da190..c265d5e 100644
 --- a/dist/core/compaction/utils.js
 +++ b/dist/core/compaction/utils.js
 @@ -2,6 +2,7 @@
@@ -468,7 +468,7 @@ index 94da1909f2f2c850bee737b4cd2d12c4a1caf9ec..c265d5ea3b2ac99041c3ede42d192e5a
          else if (msg.role === "toolResult") {
              const content = contentText(msg.content, "");
 diff --git a/dist/utils/tool-result-images.js b/dist/utils/tool-result-images.js
-index 37d8a2474d425e6ac8648745c02d1a247244cbd3..b194f69e3d5073a4c5177a0dfb2b67104eec5814 100644
+index 37d8a24..b194f69 100644
 --- a/dist/utils/tool-result-images.js
 +++ b/dist/utils/tool-result-images.js
 @@ -27,10 +27,9 @@ export async function normalizeToolResultImages(content, options) {
