@@ -22,8 +22,8 @@ Xueer itself builds on `pi-mono` (https://github.com/badlogic/pi-mono).
 
 | | |
 |---|---|
-| Name | **Nivalis** |
-| Maintainer | hublj — https://github.com/hublj/xueer |
+| Name | **Xueer2** |
+| Maintainer | hublj — https://github.com/hublj/xueer2 |
 | Modified since | 2026-11-22 |
 | Relationship | **Unofficial fork.** Not endorsed by, affiliated with, or supported by the upstream authors. |
 
@@ -67,7 +67,7 @@ If you redistribute this fork or a modified version of it, you must:
 ## 中文摘要
 
 - **上游**：Xueer（https://github.com/vastsa/PI-Desktop），协议 **LGPL-3.0**。
-- **本项目**：Nivalis，非官方分支，维护者 hublj，自 2026-11-22 起修改。
+- **本项目**：Xueer2，非官方分支，维护者 hublj，自 2026-11-22 起修改。
 - **改了什么**：换名字、关掉自动更新、魂改成运行时读 `SYSTEM.md`、加了右键菜单 / 日夜切换 / 自定义背景、
   补了中文更新说明。逐文件清单见 `OUR-CHANGES.md`。
 - **没做什么**：没删任何上游源码文件，没改 `LICENSE` 一个字，没抹掉原作者。

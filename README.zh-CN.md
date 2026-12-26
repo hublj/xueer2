@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/public/readme/logo.png" alt="Nivalis" width="108" />
+<img src="docs/public/readme/logo.png" alt="雪儿二" width="108" />
 
-# Nivalis
+# 雪儿二
 
 ### 可拆卸的 AI Agent 桌面工作台
 
@@ -16,14 +16,14 @@
 
 <br />
 
-**[下载](https://github.com/hublj/xueer/releases)** ·
+**[下载](https://github.com/hublj/xueer2/releases)** ·
 [插件开发](docs/plugin-development.md) ·
 [界面预览](docs/guide/screenshots.md) ·
 [English](README.md)
 
 <br />
 
-<img src="docs/public/readme/home.webp" alt="Nivalis" width="94%" />
+<img src="docs/public/readme/home.webp" alt="雪儿二" width="94%" />
 
 <br />
 
@@ -33,20 +33,20 @@
 
 ---
 
-> **Nivalis 是原作者 [vastsa](https://github.com/vastsa) 的雪儿（[PI-Desktop](https://github.com/vastsa/PI-Desktop)）的非官方分支（fork）。**
+> **雪儿二 是原作者 [vastsa](https://github.com/vastsa) 的雪儿一（[PI-Desktop](https://github.com/vastsa/PI-Desktop)）的非官方分支（fork）。**
 >
 > 上游采用 **LGPL-3.0** 协议，本项目完整保留原版权声明（见 [`LICENSE`](LICENSE)）。
 > 本分支改了什么，列在 [`NOTICE.md`](NOTICE.md) 与 [`OUR-CHANGES.md`](OUR-CHANGES.md)——这既是协议要求，也是这个项目记住自己的方式。
 >
-> 修改起始于 2026-11-22 · 完整源码：https://github.com/hublj/xueer
+> 修改起始于 2026-11-22 · 完整源码：https://github.com/hublj/xueer2
 
 ---
 
-## 为什么是 Nivalis？
+## 为什么是 雪儿二？
 
 终端 Agent 擅长执行，IDE Agent 擅长嵌入编辑器。
 
-Nivalis 想做得更进一步：
+雪儿二想做得更进一步：
 
 > **给 AI Agent 一个独立、长期、可扩展的桌面工作空间。**
 
@@ -110,7 +110,7 @@ Subagent 与 Worker Session 可以承担独立任务并行工作。
 
 ## 插件不是附加功能，而是工作台的一部分
 
-Nivalis 的 Core 负责提供稳定底座。
+雪儿二的 Core 负责提供稳定底座。
 
 **真正属于你的工作流，由插件组合出来。**
 
@@ -211,7 +211,7 @@ Session Analytics
 ## 一个底座，组装不同的工作流
 
 ```text
-                         Nivalis
+                         雪儿二
                              │
           ┌──────────────────┼──────────────────┐
           │                  │                  │
@@ -227,7 +227,7 @@ Session Analytics
                        Your Workflow
 ```
 
-Nivalis 可以只是一个 Coding Agent。
+雪儿二可以只是一个 Coding Agent。
 
 也可以被组装成：
 
@@ -281,7 +281,7 @@ Nivalis 可以只是一个 Coding Agent。
 </tr>
 </table>
 
-高权限操作始终经过 Nivalis 的 Permission Layer。
+高权限操作始终经过 雪儿二的 Permission Layer。
 
 ---
 
@@ -289,7 +289,7 @@ Nivalis 可以只是一个 Coding Agent。
 
 复杂任务不应该全部挤在一个 Context 里。
 
-Nivalis 提供两层任务拆分能力。
+雪儿二提供两层任务拆分能力。
 
 ### Subagents
 
@@ -319,7 +319,7 @@ Main Session
     └── Review
 ```
 
-Worker 是完整的 Nivalis Session：
+Worker 是完整的 雪儿二Session：
 
 **独立 Context · 独立运行 · 可直接查看 · 可持续接受任务 · 保留完整 Transcript**
 
@@ -355,7 +355,7 @@ Worker 是完整的 Nivalis Session：
 
 ## 为持续工作而设计
 
-Nivalis 围绕：
+雪儿二围绕：
 
 <div align="center">
 
@@ -389,7 +389,7 @@ Nivalis 围绕：
 
 <td width="50%">
 
-<img src="docs/public/readme/chat_en.webp" alt="Nivalis Session" />
+<img src="docs/public/readme/chat_en.webp" alt="雪儿二Session" />
 
 <p align="center"><sub>长期 Session，而不是一次性对话</sub></p>
 
@@ -397,7 +397,7 @@ Nivalis 围绕：
 
 <td width="50%">
 
-<img src="docs/public/readme/model_en.webp" alt="Nivalis Model" />
+<img src="docs/public/readme/model_en.webp" alt="雪儿二Model" />
 
 <p align="center"><sub>在 Session 中直接切换模型与推理等级</sub></p>
 
@@ -409,7 +409,7 @@ Nivalis 围绕：
 
 <td width="50%">
 
-<img src="docs/public/readme/plugins_en.webp" alt="Nivalis Plugins" />
+<img src="docs/public/readme/plugins_en.webp" alt="雪儿二Plugins" />
 
 <p align="center"><sub>插件市场：扩展 Agent，也扩展整个桌面</sub></p>
 
@@ -417,7 +417,7 @@ Nivalis 围绕：
 
 <td width="50%">
 
-<img src="docs/public/readme/addmodel_en.webp" alt="Nivalis Providers" />
+<img src="docs/public/readme/addmodel_en.webp" alt="雪儿二Providers" />
 
 <p align="center"><sub>连接 Provider、Gateway 或本地模型</sub></p>
 
@@ -436,7 +436,7 @@ Nivalis 围绕：
 
 ## 模型可以换，工作流不用换
 
-Nivalis 不把 Agent 工作流绑定到某一家模型厂商。
+雪儿二不把 Agent 工作流绑定到某一家模型厂商。
 
 支持：
 
@@ -465,7 +465,7 @@ Private Task → Local Model
 
 已有工作不需要从零开始。
 
-Nivalis 可以导入本地 Session：
+雪儿二可以导入本地 Session：
 
 **Claude Code · Codex · OpenCode · Pi**
 
@@ -473,7 +473,7 @@ Nivalis 可以导入本地 Session：
 
 ## Local-first
 
-Nivalis 不要求你把开发环境搬到我们的云端。
+雪儿二不要求你把开发环境搬到我们的云端。
 
 | 数据                   | 默认行为               |
 | -------------------- | ------------------ |
@@ -482,12 +482,12 @@ Nivalis 不要求你把开发环境搬到我们的云端。
 | Settings             | 本地                 |
 | Logs                 | 本地                 |
 | API Credentials      | OS Keychain        |
-| Nivalis Telemetry | 无                  |
+| 雪儿二Telemetry | 无                  |
 | Model Request        | 直接发送到你配置的 Provider |
 
-**无需 Nivalis 账号。**
+**无需 雪儿二账号。**
 
-**无需经过 Nivalis 云端 Relay。**
+**无需经过 雪儿二云端 Relay。**
 
 使用远程模型时，请求所需 Context 会直接发送给对应 Provider。
 
@@ -526,7 +526,7 @@ Execution
 
 **下载**
 
-安装 Nivalis
+安装 雪儿二
 
 </td>
 
@@ -565,7 +565,7 @@ Agent / Plan / Goal
 
 <div align="center">
 
-### [下载 Nivalis →](https://github.com/hublj/xueer/releases)
+### [下载 雪儿二→](https://github.com/hublj/xueer2/releases)
 
 **macOS · Windows · Linux**
 
@@ -607,7 +607,7 @@ ldd --version
 
 ## Built on Pi
 
-Nivalis 构建在 [pi](https://github.com/badlogic/pi-mono) 生态之上。
+雪儿二构建在 [pi](https://github.com/badlogic/pi-mono) 生态之上。
 
 Agent Runtime 使用：
 
@@ -615,13 +615,13 @@ Agent Runtime 使用：
 * `pi-agent-core`
 * `pi-coding-agent`
 
-> **Pi 提供 Agent Engine，Nivalis 在其上构建 Desktop Workspace、Session、权限、插件与 Agent 编排。**
+> **Pi 提供 Agent Engine，雪儿二在其上构建 Desktop Workspace、Session、权限、插件与 Agent 编排。**
 
 ---
 
 ## 开发者
 
-Nivalis 也可以作为开发者构建 Agent 产品的宿主平台。
+雪儿二也可以作为开发者构建 Agent 产品的宿主平台。
 
 你可以开发：
 
@@ -656,8 +656,8 @@ Nivalis 也可以作为开发者构建 Agent 产品的宿主平台。
 #### Start
 
 ```bash
-git clone https://github.com/hublj/xueer.git
-cd nivalis
+git clone https://github.com/hublj/xueer2.git
+cd xueer2
 
 pnpm install
 
@@ -705,17 +705,17 @@ pnpm test
 
 > **Not by a lone genius, but by a token-powered construction crew.**
 
-Nivalis 的开发过程中使用了来自多个 Provider 的模型。
+雪儿二的开发过程中使用了来自多个 Provider 的模型。
 
 累计模型使用量已超过 **27 Billion Tokens**。
 
-感谢参与构建 Nivalis 的每一位贡献者，以及陪我们一起写下这些代码的模型。
+感谢参与构建 雪儿二的每一位贡献者，以及陪我们一起写下这些代码的模型。
 
 ---
 
 ## License
 
-Nivalis 使用 **GNU Lesser General Public License v3.0**。
+雪儿二使用 **GNU Lesser General Public License v3.0**。
 
 详见 [LICENSE](LICENSE)。
 
@@ -723,9 +723,9 @@ Nivalis 使用 **GNU Lesser General Public License v3.0**。
 
 <div align="center">
 
-<img src="docs/public/readme/logo.png" alt="Nivalis" width="72" />
+<img src="docs/public/readme/logo.png" alt="雪儿二" width="72" />
 
-## Nivalis
+## 雪儿二
 
 ### Build your own Agent workspace.
 
@@ -733,7 +733,7 @@ Nivalis 使用 **GNU Lesser General Public License v3.0**。
 
 <br />
 
-**[下载](https://github.com/hublj/xueer/releases)** ·
+**[下载](https://github.com/hublj/xueer2/releases)** ·
 [Build a Plugin](docs/plugin-development.md)
 
 <br /><br />

@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/public/readme/logo.png" alt="Nivalis" width="108" />
+<img src="docs/public/readme/logo.png" alt="Xueer2" width="108" />
 
-# Nivalis
+# Xueer2
 
 ### A modular desktop workspace for AI agents
 
@@ -16,14 +16,14 @@ Local-first · Model-agnostic · Plugin-powered · macOS / Windows / Linux
 
 <br />
 
-**[Releases](https://github.com/hublj/xueer/releases)** ·
+**[Releases](https://github.com/hublj/xueer2/releases)** ·
 [Build a Plugin](docs/plugin-development.md) ·
 [Screenshots](docs/guide/screenshots.md) ·
 [简体中文](README.zh-CN.md)
 
 <br />
 
-<img src="docs/public/readme/home.webp" alt="Nivalis" width="94%" />
+<img src="docs/public/readme/home.webp" alt="Xueer2" width="94%" />
 
 <br />
 
@@ -33,22 +33,22 @@ Local-first · Model-agnostic · Plugin-powered · macOS / Windows / Linux
 
 ---
 
-> **Nivalis is an unofficial fork of 雪儿 by original author [vastsa](https://github.com/vastsa) ([PI-Desktop](https://github.com/vastsa/PI-Desktop)).**
+> **Xueer2 is an unofficial fork of 雪儿 by original author [vastsa](https://github.com/vastsa) ([PI-Desktop](https://github.com/vastsa/PI-Desktop)).**
 >
 > Upstream is licensed under **LGPL-3.0**; the original copyright notices in [`LICENSE`](LICENSE) are kept unchanged.
 > What this fork changed is listed in [`NOTICE.md`](NOTICE.md) and [`OUR-CHANGES.md`](OUR-CHANGES.md) — the license requires that record, and it is also how this project remembers itself.
 >
-> Modified since 2026-11-22 · Full source: https://github.com/hublj/xueer
+> Modified since 2026-11-22 · Full source: https://github.com/hublj/xueer2
 
 > **Current release line: 2.0.x.**
 
 ---
 
-## Why Nivalis?
+## Why Xueer2?
 
 Terminal agents are great at execution. IDE agents are great at living inside an editor.
 
-Nivalis goes one step further:
+Xueer2 goes one step further:
 
 > **Give AI agents a persistent, independent, and extensible desktop workspace of their own.**
 
@@ -110,7 +110,7 @@ Switch models without rebuilding your workflow.
 
 ## Plugins are part of the workspace, not an afterthought
 
-Nivalis keeps the Core focused.
+Xueer2 keeps the Core focused.
 
 **Your actual workflow is assembled through extensions.**
 
@@ -211,7 +211,7 @@ Plugins can be distributed as `.piplug` packages or installed through the market
 ## One foundation, many workflows
 
 ```text
-                         Nivalis
+                         Xueer2
                              │
           ┌──────────────────┼──────────────────┐
           │                  │                  │
@@ -227,7 +227,7 @@ Plugins can be distributed as `.piplug` packages or installed through the market
                        Your Workflow
 ```
 
-Nivalis can simply be your coding agent.
+Xueer2 can simply be your coding agent.
 
 Or you can turn it into:
 
@@ -281,7 +281,7 @@ Best for complex and long-running tasks.
 </tr>
 </table>
 
-Privileged operations still pass through Nivalis's permission layer.
+Privileged operations still pass through Xueer2's permission layer.
 
 ---
 
@@ -289,7 +289,7 @@ Privileged operations still pass through Nivalis's permission layer.
 
 Complex work should not be forced into one context window.
 
-Nivalis provides two levels of delegation.
+Xueer2 provides two levels of delegation.
 
 ### Subagents
 
@@ -319,7 +319,7 @@ Main Session
     └── Review
 ```
 
-Workers are full Nivalis sessions:
+Workers are full Xueer2 sessions:
 
 **Independent context · Independent execution · Directly inspectable · Reusable · Full transcript**
 
@@ -355,7 +355,7 @@ Workers are full Nivalis sessions:
 
 ## Built for work that lasts
 
-Nivalis is organized around:
+Xueer2 is organized around:
 
 <div align="center">
 
@@ -389,7 +389,7 @@ You can:
 
 <td width="50%">
 
-<img src="docs/public/readme/chat_en.webp" alt="Nivalis Session" />
+<img src="docs/public/readme/chat_en.webp" alt="Xueer2 Session" />
 
 <p align="center"><sub>Persistent Sessions instead of disposable chats</sub></p>
 
@@ -397,7 +397,7 @@ You can:
 
 <td width="50%">
 
-<img src="docs/public/readme/model_en.webp" alt="Nivalis Model" />
+<img src="docs/public/readme/model_en.webp" alt="Xueer2 Model" />
 
 <p align="center"><sub>Switch models and reasoning levels inside the Session</sub></p>
 
@@ -409,7 +409,7 @@ You can:
 
 <td width="50%">
 
-<img src="docs/public/readme/plugins_en.webp" alt="Nivalis Plugins" />
+<img src="docs/public/readme/plugins_en.webp" alt="Xueer2 Plugins" />
 
 <p align="center"><sub>A plugin marketplace that extends both the agent and the desktop</sub></p>
 
@@ -417,7 +417,7 @@ You can:
 
 <td width="50%">
 
-<img src="docs/public/readme/addmodel_en.webp" alt="Nivalis Providers" />
+<img src="docs/public/readme/addmodel_en.webp" alt="Xueer2 Providers" />
 
 <p align="center"><sub>Connect your own provider, gateway, or local model</sub></p>
 
@@ -436,7 +436,7 @@ You can:
 
 ## Swap the model, keep the workflow
 
-Nivalis does not tie your workflow to a single model vendor.
+Xueer2 does not tie your workflow to a single model vendor.
 
 Use:
 
@@ -465,7 +465,7 @@ Private Task → Local Model
 
 Keep your existing work.
 
-Nivalis can import local sessions from:
+Xueer2 can import local sessions from:
 
 **Claude Code · Codex · OpenCode · Pi**
 
@@ -473,7 +473,7 @@ Nivalis can import local sessions from:
 
 ## Local-first
 
-Nivalis does not require you to move your development environment into our cloud.
+Xueer2 does not require you to move your development environment into our cloud.
 
 | Data                 | Default behavior                          |
 | -------------------- | ----------------------------------------- |
@@ -482,12 +482,12 @@ Nivalis does not require you to move your development environment into our cloud
 | Settings             | Local                                     |
 | Logs                 | Local                                     |
 | API credentials      | OS Keychain                               |
-| Nivalis telemetry | None                                      |
+| Xueer2 telemetry | None                                      |
 | Model requests       | Sent directly to your configured provider |
 
-**No mandatory Nivalis account.**
+**No mandatory Xueer2 account.**
 
-**No mandatory Nivalis relay.**
+**No mandatory Xueer2 relay.**
 
 When using a remote model, the context required for the request is sent directly to that provider.
 
@@ -526,7 +526,7 @@ Execution
 
 **Download**
 
-Install Nivalis
+Install Xueer2
 
 </td>
 
@@ -565,7 +565,7 @@ Agent / Plan / Goal
 
 <div align="center">
 
-### [Download Nivalis →](https://github.com/hublj/xueer/releases)
+### [Download Xueer2 →](https://github.com/hublj/xueer2/releases)
 
 **macOS · Windows · Linux**
 
@@ -607,7 +607,7 @@ ldd --version
 
 ## Built on Pi
 
-Nivalis is built on the [pi](https://github.com/badlogic/pi-mono) ecosystem.
+Xueer2 is built on the [pi](https://github.com/badlogic/pi-mono) ecosystem.
 
 The Agent Runtime uses:
 
@@ -615,13 +615,13 @@ The Agent Runtime uses:
 * `pi-agent-core`
 * `pi-coding-agent`
 
-> **Pi provides the Agent Engine. Nivalis builds the persistent desktop workspace, sessions, permissions, plugins, and agent orchestration around it.**
+> **Pi provides the Agent Engine. Xueer2 builds the persistent desktop workspace, sessions, permissions, plugins, and agent orchestration around it.**
 
 ---
 
 ## For Developers
 
-Nivalis can also serve as a host platform for building agent products.
+Xueer2 can also serve as a host platform for building agent products.
 
 You can build:
 
@@ -656,8 +656,8 @@ Plugins can be created and loaded directly as Development Plugins.
 #### Start
 
 ```bash
-git clone https://github.com/hublj/xueer.git
-cd nivalis
+git clone https://github.com/hublj/xueer2.git
+cd xueer2
 
 pnpm install
 
@@ -705,7 +705,7 @@ Keep the Core focused. Let the ecosystem grow.
 
 > **Not by a lone genius, but by a token-powered construction crew.**
 
-Nivalis has been built with the help of models from multiple providers.
+Xueer2 has been built with the help of models from multiple providers.
 
 More than **27 billion tokens** have been used across development, refactoring, review, design, and debugging.
 
@@ -715,7 +715,7 @@ Thanks to every human contributor — and every model that helped us build it.
 
 ## License
 
-Nivalis is licensed under the **GNU Lesser General Public License v3.0**.
+Xueer2 is licensed under the **GNU Lesser General Public License v3.0**.
 
 See [LICENSE](LICENSE) for details.
 
@@ -723,9 +723,9 @@ See [LICENSE](LICENSE) for details.
 
 <div align="center">
 
-<img src="docs/public/readme/logo.png" alt="Nivalis" width="72" />
+<img src="docs/public/readme/logo.png" alt="Xueer2" width="72" />
 
-## Nivalis
+## Xueer2
 
 ### Build your own Agent workspace.
 
@@ -733,7 +733,7 @@ See [LICENSE](LICENSE) for details.
 
 <br />
 
-**[Releases](https://github.com/hublj/xueer/releases)** ·
+**[Releases](https://github.com/hublj/xueer2/releases)** ·
 [Build a Plugin](docs/plugin-development.md)
 
 <br /><br />
