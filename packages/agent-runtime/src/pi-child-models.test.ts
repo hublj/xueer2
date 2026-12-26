@@ -64,6 +64,20 @@ describe("buildPiChildModelsJson", () => {
     expect(providers.vendor).toBeUndefined();
     expect(providers.local.apiKey).toBeTruthy();
   });
+
+  it("omits rows with no endpoint so an empty baseUrl never poisons models.json", () => {
+    const { providers } = buildPiChildModelsJson([
+      provider({ id: "internal-images", vendorKey: "images", baseUrl: "", authKind: "none", apiKey: "" }),
+      provider({ id: "blank-base", vendorKey: "blank", baseUrl: "   " }),
+      provider(),
+    ]);
+    expect(providers.images).toBeUndefined();
+    expect(providers.blank).toBeUndefined();
+    expect(providers.sensenova1).toBeDefined();
+    for (const entry of Object.values(providers)) {
+      expect(entry.baseUrl).not.toBe("");
+    }
+  });
 });
 
 describe("syncPiChildModels", () => {
@@ -98,5 +112,23 @@ describe("syncPiChildModels", () => {
 
     await syncPiChildModels([provider()], { agentDir });
     expect(readFileSync(join(agentDir, "models.json"), "utf8")).toBe(first);
+  });
+
+  it("drops legacy empty-baseUrl entries that would make Pi reject the whole file", async () => {
+    writeFileSync(
+      join(agentDir, "models.json"),
+      JSON.stringify({
+        providers: {
+          images: { api: "openai-completions", apiKey: "xueer-local", baseUrl: "", models: [{ id: "gpt6.1-terra" }] },
+          ollama: { baseUrl: "http://localhost:11434/v1", models: [] },
+        },
+      }),
+      "utf8",
+    );
+    await syncPiChildModels([provider()], { agentDir });
+    const doc = JSON.parse(readFileSync(join(agentDir, "models.json"), "utf8"));
+    expect(doc.providers.images).toBeUndefined();
+    expect(doc.providers.ollama).toBeDefined();
+    expect(doc.providers.sensenova1).toBeDefined();
   });
 });

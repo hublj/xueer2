@@ -77,7 +77,8 @@ type PiChildProviderEntry = {
 /**
  * Build the `providers` map for `models.json` from resolved provider bindings.
  * Providers sharing an identity merge their models; rows without a usable
- * static credential are omitted so a child never sees an unauthenticated pin.
+ * static credential or endpoint are omitted so a child never sees an
+ * unauthenticated or unreachable pin.
  */
 export function buildPiChildModelsJson(
   providers: readonly RuntimeProviderConfig[],
@@ -88,8 +89,13 @@ export function buildPiChildModelsJson(
     if (!apiKey) continue;
     const id = childProviderId(provider);
     const model = buildProviderModel(provider);
+    // A child reaches the provider over HTTP, so a binding with no endpoint
+    // (host-internal providers such as image generation) is not child-usable.
+    // Writing `baseUrl: ""` would also make Pi reject the whole models.json.
+    const baseUrl = typeof model.baseUrl === "string" ? model.baseUrl.trim() : "";
+    if (!baseUrl) continue;
     const entry = out[id] ?? { api: model.api, apiKey, models: [] };
-    entry.baseUrl = model.baseUrl;
+    entry.baseUrl = baseUrl;
     entry.api = model.api;
     entry.apiKey = apiKey;
     if (!entry.models.some((existing) => existing.id === model.id)) {
@@ -132,9 +138,17 @@ export async function syncPiChildModels(
       existing.providers && typeof existing.providers === "object" && !Array.isArray(existing.providers)
         ? (existing.providers as Record<string, unknown>)
         : {};
+    // Pi's ModelConfig rejects the entire document when any provider carries an
+    // empty baseUrl. Earlier syncs projected host-internal providers that way,
+    // so drop those legacy entries on merge; a valid hand-written provider stays.
+    const preserved: Record<string, unknown> = {};
+    for (const [id, entry] of Object.entries(existingProviders)) {
+      if (entry && typeof entry === "object" && (entry as { baseUrl?: unknown }).baseUrl === "") continue;
+      preserved[id] = entry;
+    }
     const merged = {
       ...existing,
-      providers: { ...existingProviders, ...managed },
+      providers: { ...preserved, ...managed },
     };
     const next = `${JSON.stringify(merged, null, 2)}\n`;
     let current = "";

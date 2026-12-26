@@ -500,9 +500,13 @@ export class TrustedExtensionRunner {
             const parent = signal ? AbortSignal.any([signal, this.lifecycle.signal]) : this.lifecycle.signal;
             return this.lifecycle.run(async () => {
               const operation = this.lifecycle.operationSignal;
-              const result = await def.execute(toolCallId, structuredClone(params), operation,
+              // The tool sees the turn/session signal (as in Pi), not the per-call operation
+              // signal that aborts when the handler returns: fire-and-forget tools (async
+              // subagents/workflows) must keep background children alive after returning.
+              // The operation signal still gates onUpdate and the handler timeout below.
+              const result = await def.execute(toolCallId, structuredClone(params), parent,
                 onUpdate ? (partial) => { if (!operation.aborted) onUpdate(structuredClone(partial)); } : undefined,
-                this.createContext(extension));
+                this.createContext(extension, parent));
               return structuredClone(result);
             }, parent);
           },
@@ -780,10 +784,14 @@ export class TrustedExtensionRunner {
     return ui;
   }
 
-  private createContext(extension: LoadedExtension): Record<string, unknown> {
+  private createContext(extension: LoadedExtension, signal: AbortSignal = this.lifecycle.signal): Record<string, unknown> {
     const bridge = this.operationBridge(this.lifecycle.operationSignal);
     return {
-      signal: this.lifecycle.operationSignal,
+      // ctx.signal lives across tool calls (as in Pi): the per-call operation signal
+      // aborts when a handler returns, which would kill fire-and-forget background
+      // work (async subagents/workflows). Tool calls pass the turn+session signal so
+      // cancellation still propagates; other contexts default to the session signal.
+      signal,
       ui: this.createUi(extension),
       hasUI: true,
       mode: "rpc",

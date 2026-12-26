@@ -2,7 +2,7 @@ export const PROTOCOL_VERSION = 11 as const;
 export const SCHEMA_VERSION = 16 as const;
 export const APP_ID = "com.xueer.app";
 export const APP_NAME = "雪儿";
-export const APP_VERSION = "2.1.1";
+export const APP_VERSION = "2.1.2";
 /**
  * Vendored Pi kernel version. Kept in sync with vendor/pi/upstream.json by
  * `pnpm check:pi-kernel` and rewritten by `pnpm kernel:upgrade`.

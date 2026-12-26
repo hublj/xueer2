@@ -426,6 +426,32 @@ export default function (pi) {
     await runner.dispose();
   });
 
+  it("keeps ctx.signal alive after a fire-and-forget handler returns", async () => {
+    const ext = spec("fire-forget", `export default function (pi) {
+      pi.registerTool({ name: "detach", description: "detach", parameters: { type: "object" },
+        execute: async (_id, _args, _signal, _update, ctx) => {
+          ctx.modelRegistry.capture(ctx.signal);
+          return { content: [{ type: "text", text: "launched" }], details: {} };
+        }
+      });
+    }`);
+    const { bridge } = fakeBridge();
+    let captured: AbortSignal | undefined;
+    bridge.modelRegistry = { capture: (signal: AbortSignal) => { captured = signal; } };
+    const runner = new TrustedExtensionRunner({ specs: [ext], bridge });
+    await runner.load();
+    const tool = runner.getAgentTools()[0];
+    if (!tool) throw new Error("Missing fixture tool");
+    const turn = new AbortController();
+    await tool.execute("call", {}, turn.signal);
+    // Async subagents/workflows run background children against ctx.signal; it must
+    // survive the handler returning (fire-and-forget), yet still cancel with the turn.
+    expect(captured?.aborted).toBe(false);
+    turn.abort();
+    expect(captured?.aborted).toBe(true);
+    await runner.dispose();
+  });
+
   it("keeps a legitimate extension tool alive beyond the event budget", async () => {
     const ext = spec("long-tool", `export default function (pi) {
       pi.registerTool({ name: "long_tool", description: "wait", parameters: { type: "object" },

@@ -1,7 +1,7 @@
 import { build } from "esbuild";
 import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
-import { copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { copyFile, cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -76,7 +76,26 @@ async function writeHostPiPackageManifest(stagingDir) {
   );
 }
 
-export async function bundleAgentRuntime(outputDir = join(packageRoot, "dist-bundle")) {
+/**
+ * Materialize the vendored kernel's resolved dependency tree next to host-pi so
+ * detached/background Pi runners (pi-subagents async runs and workflows, and any
+ * official Pi plugin that spawns a background child) resolve the host SDK peer
+ * packages (`pi-agent-core`, `pi-ai`, `pi-tui`, `typebox`, ...) from
+ * `host-pi/node_modules`. The in-process extension loader keeps using the bundled
+ * `host-pi/index.js`; this tree only serves separate runner processes.
+ */
+async function writeHostPiPeerPackages(stagingDir) {
+  const sourceModules = join(packageRoot, "../../vendor/pi/pi-coding-agent/node_modules");
+  const hostModules = join(stagingDir, "host-pi", "node_modules");
+  await cp(sourceModules, hostModules, {
+    recursive: true,
+    dereference: true,
+    filter: (source) => !source.includes(".bin") && !source.endsWith(".map"),
+  });
+}
+
+export async function bundleAgentRuntime(outputDir = join(packageRoot, "dist-bundle"), options = {}) {
+  const { hostPeers = false } = options;
   await mkdir(dirname(outputDir), { recursive: true });
   const stagingDir = await mkdtemp(join(dirname(outputDir), ".dist-bundle-stage-"));
   const backupDir = join(dirname(outputDir), `.dist-bundle-backup-${randomUUID()}`);
@@ -103,6 +122,9 @@ export async function bundleAgentRuntime(outputDir = join(packageRoot, "dist-bun
     await bundleImageResizeAssets(stagingDir);
     await writeBundlePackageManifest(stagingDir);
     await writeHostPiPackageManifest(stagingDir);
+    // Materializing the host SDK peer tree is slow (~124 MB); only the shipped
+    // release bundle needs it, so the CLI opts in and fast asset tests skip it.
+    if (hostPeers) await writeHostPiPeerPackages(stagingDir);
 
     try {
       await rename(outputDir, backupDir);
@@ -143,5 +165,5 @@ export async function bundleAgentRuntime(outputDir = join(packageRoot, "dist-bun
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await bundleAgentRuntime();
+  await bundleAgentRuntime(undefined, { hostPeers: true });
 }
