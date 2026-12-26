@@ -64,6 +64,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
+      - name: Hydrate vendored Pi kernel
+        run: node scripts/pi-kernel-hydrate.mjs
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -193,6 +196,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - uses: Swatinem/rust-cache@v2
+
+      - name: Hydrate vendored Pi kernel
+        run: node scripts/pi-kernel-hydrate.mjs
 
       - name: Prepare package inputs
         run: |
@@ -463,6 +469,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - uses: Swatinem/rust-cache@v2
+
+      - name: Hydrate vendored Pi kernel
+        run: node scripts/pi-kernel-hydrate.mjs
 
       - name: Build inputs (host-core, workspace, sidecar bundle)
         run: |

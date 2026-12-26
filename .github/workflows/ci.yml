@@ -35,6 +35,9 @@ jobs:
           node-version: 24
           cache: pnpm
 
+      - name: Hydrate vendored Pi kernel
+        run: node scripts/pi-kernel-hydrate.mjs
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -97,6 +100,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
+      - name: Hydrate vendored Pi kernel
+        run: node scripts/pi-kernel-hydrate.mjs
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -146,6 +152,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends --yes openbox xauth xvfb
+
+      - name: Hydrate vendored Pi kernel
+        run: node scripts/pi-kernel-hydrate.mjs
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

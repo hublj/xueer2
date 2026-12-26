@@ -30,7 +30,7 @@ const [
   zhSource,
   changelogSource,
   changelogLoaderSource,
-  englishChangelogSource,
+  currentChangelogSource,
 ] = await Promise.all([
   read("../../../packages/shared/src/protocol.ts"),
   readSharedTypesSource(),
@@ -50,7 +50,7 @@ const [
   read("../../../packages/i18n/src/locales/zh-CN/index.ts"),
   read("../../../packages/shared/src/changelog.ts"),
   read("../../../packages/shared/src/changelog-loader.ts"),
-  read("../../../packages/shared/src/changelog-en.ts"),
+  read("../../../packages/shared/src/changelog-zh-CN-2.0.ts"),
 ]);
 
 test("update IPC channels are declared and whitelisted for the preload bridge", () => {
@@ -200,8 +200,7 @@ test("renderer exposes the updates API, banner and settings row", () => {
   assert.match(settingsSource, /<ReleaseNotesDialog/);
   assert.match(releaseNotesDialogSource, /loadChangelogCatalog\(locale\)/);
   assert.match(releaseNotesDialogSource, /setLoadedCatalog\(\{ locale, entries: catalog \}\)/);
-  assert.match(changelogLoaderSource, /import\("\.\/changelog-en\.js"\)/);
-  assert.match(changelogLoaderSource, /import\("\.\/changelog-zh-CN\.js"\)/);
+  assert.match(changelogLoaderSource, /import\("\.\/changelog-zh-CN-2\.0\.js"\)/);
   assert.match(releaseNotesDialogSource, /new Intl\.DateTimeFormat\(locale,/);
   assert.match(releaseNotesDialogSource, /role="dialog"/);
   assert.match(releaseNotesDialogSource, /aria-modal="true"/);
@@ -296,7 +295,7 @@ test("packaging publishes an electron-updater feed for GitHub Releases", async (
     );
   }
   assert.match(pkg.scripts.dist, /build-desktop-release\.mjs/);
-  assert.equal(pkg.build.linux.executableName, "Pai");
+  assert.equal(pkg.build.linux.executableName, "Xueer");
   const linuxTargets = pkg.build.linux.target.map((entry) => entry.target);
   assert.deepEqual(
     linuxTargets,
@@ -304,12 +303,12 @@ test("packaging publishes an electron-updater feed for GitHub Releases", async (
     "Linux release targets",
   );
   // Scoped package name is not a valid deb/rpm package or file name.
-  assert.equal(pkg.build.deb.packageName, "pai");
-  assert.equal(pkg.build.rpm.packageName, "pai");
+  assert.equal(pkg.build.deb.packageName, "xueer");
+  assert.equal(pkg.build.rpm.packageName, "xueer");
   assert.ok(!pkg.build.deb.artifactName.includes("${name}"), "deb artifactName");
   assert.equal(
     pkg.build.rpm.artifactName,
-    "Pai-${version}-${arch}.${ext}",
+    "Xueer-${version}-${arch}.${ext}",
     "rpm artifactName",
   );
   assert.deepEqual(
@@ -318,13 +317,13 @@ test("packaging publishes an electron-updater feed for GitHub Releases", async (
     "rpm build-id configuration",
   );
   // GitHub asset URLs mangle spaces; keep Windows artifact names space-free.
-  assert.equal(pkg.build.nsis.artifactName, "Pai-Setup-${version}.${ext}");
+  assert.equal(pkg.build.nsis.artifactName, "Xueer-Setup-${version}.${ext}");
   const winTargets = pkg.build.win.target.map((entry) => entry.target);
   assert.deepEqual(winTargets, ["nsis", "zip", "portable"], "Windows release targets");
-  assert.equal(pkg.build.portable.artifactName, "Pai-Portable-${version}.${ext}", "portable artifact name");
+  assert.equal(pkg.build.portable.artifactName, "Xueer-Portable-${version}.${ext}", "portable artifact name");
   assert.equal(
     pkg.build.win.artifactName,
-    "Pai-Portable-${version}.${ext}",
+    "Xueer-Portable-${version}.${ext}",
   );
   assert.equal(pkg.build.extraMetadata.piDistribution, "installed");
   assert.match(pkg.scripts["dist:win"], /build-desktop-release\.mjs win/);
@@ -352,8 +351,7 @@ test("shared shipped-locale changelog is the in-app notes source of truth", () =
   assert.match(changelogSource, /export const CHANGELOG/);
   assert.match(changelogSource, /formatChangelogNotes/);
   assert.match(changelogSource, /"zh-CN"/);
-  assert.match(changelogSource, /"zh-TW"/);
-  assert.match(englishChangelogSource, /version: "0\.2\.7"/);
+  assert.match(currentChangelogSource, /version: "2\.0\.1"/);
   assert.match(
     mainSource,
     /getLocale:\s*\(\)\s*=>\s*(?:updaterLocale|mainState\.updaterLocale)/,
