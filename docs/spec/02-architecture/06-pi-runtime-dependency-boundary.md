@@ -8,12 +8,15 @@ boundaries must keep that split clear as upstream packages evolve.
 
 ## 2. Current ownership
 
-The sidecar pins `@earendil-works/pi-agent-core`, `pi-ai`, and
-`pi-coding-agent` together at exactly `1.5.2`; Desktop's `pi-ai` and `pi-mcp`
-development dependencies use the same release. Target-release package patches
-remain narrow compatibility deltas and are listed with their audited behavior
-in `docs/project/pi-150-adoption.md` and updated for 1.5.2 in
-`docs/project/pi-152-adoption.md`.
+The Pi release group is vendored in this repository under `vendor/pi/` as
+workspace packages (`@earendil-works/pi-agent-core`, `pi-ai`,
+`pi-coding-agent`, `pi-mcp`, and the rest of the release); the version the
+tree was taken from is recorded in `vendor/pi/upstream.json`. Local
+modifications stay as the delta patches in `vendor/pi/delta/`, listed in
+`vendor/pi/LOCAL-DELTA.md`; their history and audited behavior are described
+in `docs/project/pi-150-adoption.md` and `docs/project/pi-152-adoption.md`.
+`pnpm kernel:upgrade <version>` replaces the vendored tree with another
+upstream release (ADR 0355); `pnpm check:pi-kernel` verifies the layout.
 
 - `@earendil-works/pi-agent-core` supplies the agent loop and its stable agent,
   event, and tool types. Agent Runtime owns desktop-specific compaction,

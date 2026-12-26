@@ -1,0 +1,30 @@
+{
+  "upstream": "earendil-works/pi",
+  "version": "1.5.2",
+  "source": "npm release group @earendil-works/pi-*",
+  "updatedAt": "2026-12-26",
+  "packages": [
+    "pi-agent-core",
+    "pi-ai",
+    "pi-codemode",
+    "pi-coding-agent",
+    "pi-mcp",
+    "pi-schema",
+    "pi-telemetry",
+    "pi-tui"
+  ],
+  "delta": [
+    {
+      "package": "pi-agent-core",
+      "patch": "delta/pi-agent-core.patch"
+    },
+    {
+      "package": "pi-ai",
+      "patch": "delta/pi-ai.patch"
+    },
+    {
+      "package": "pi-coding-agent",
+      "patch": "delta/pi-coding-agent.patch"
+    }
+  ]
+}

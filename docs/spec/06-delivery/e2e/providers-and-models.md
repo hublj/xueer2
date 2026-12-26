@@ -2454,9 +2454,8 @@ Image-model marking explains chat/default-menu exclusion and distinguishes gener
 - **Coverage:** `pi-anthropic-message-threads.test.ts`,
   `pi-upstream-1.5-identity.test.ts`, `pi-upstream-1.5-contract.test.ts`,
   `pi-1.5-adapter-features.test.ts`, `pi-anthropic-strict-fallback.test.ts`,
-  `pi-ai-provider-sync.test.ts`, `provider-presets.test.ts`,
-  `scripts/pi-patch-hash.test.mjs`, `pnpm check:pi-patches`,
-  `pnpm check:pi-dependencies`.
+  `pi-ai-provider-sync.test.ts`, `provider-presets.test.ts`, and
+  `pnpm check:pi-kernel`.
 - **Specs:** [Pi dependency boundary](../../02-architecture/06-pi-runtime-dependency-boundary.md).
 - **Acceptance:** Offline runtime/contract validation.
 - **Milestone:** Maintenance.

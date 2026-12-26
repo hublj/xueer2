@@ -36,8 +36,8 @@
     "electron-updater": "^6.8.9"
   },
   "devDependencies": {
-    "@earendil-works/pi-ai": "1.5.2",
-    "@earendil-works/pi-mcp": "1.5.2",
+    "@earendil-works/pi-ai": "workspace:*",
+    "@earendil-works/pi-mcp": "workspace:*",
     "@xueer/agent-host": "workspace:*",
     "@xueer/computer-use": "workspace:*",
     "@xueer/agent-runtime": "workspace:*",
