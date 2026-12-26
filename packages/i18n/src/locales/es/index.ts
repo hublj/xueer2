@@ -1017,6 +1017,32 @@ kernelHealth: {
       "changed": "El proyecto cambió después de revisar los detalles. Vuelve a comprobarlos.",
       "failed": "No se pudo completar la copia. Inténtalo de nuevo más tarde."
     },
+    "gitBranches": {
+      "title": "Ramas",
+      "current": "Actual",
+      "detached": "No estás en ninguna rama",
+      "loading": "Cargando ramas…",
+      "empty": "Todavía no hay ramas",
+      "create": "Nueva rama",
+      "namePlaceholder": "Escribe el nombre de la nueva rama",
+      "createAndSwitch": "Crear y cambiar",
+      "cancel": "Cancelar",
+      "creating": "Creando…",
+      "switching": "Cambiando…",
+      "switch": "Cambiar",
+      "switched": "Cambiado a la rama {{branch}}",
+      "created": "Rama {{branch}} creada y activada",
+      "invalidName": "El nombre de la rama no es válido. Elige otro.",
+      "exists": "Esa rama ya existe.",
+      "notFound": "Esa rama ya no existe. Actualiza e inténtalo de nuevo.",
+      "alreadyCurrent": "Ya estás en esta rama.",
+      "conflict": "Tienes cambios sin guardar que chocan con el cambio de rama. Guárdalos o respáldalos primero.",
+      "inUse": "Esta rama está en uso en otra carpeta de trabajo y no se puede cambiar.",
+      "notGit": "Este proyecto todavía no es un repositorio de Git.",
+      "remote": "Los proyectos remotos aún no permiten cambiar de rama.",
+      "gitMissing": "No se encontró Git. Comprueba que esté instalado en este equipo.",
+      "failed": "No se pudo cambiar la rama. Inténtalo de nuevo más tarde."
+    },
     "untitledTask": "Nueva tarea"
   },
   "session": {

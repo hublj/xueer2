@@ -8,6 +8,7 @@ use tokio::sync::Mutex;
 
 use super::{rpc_err, JsonRpcError};
 use crate::git::badge::{badge_state, GitBadgeKind};
+use crate::git::branches::{create_and_switch_branch, list_branches, switch_branch, BranchError};
 use crate::session_worktrees::git::GitRunner;
 use crate::state::AppState;
 
@@ -18,6 +19,54 @@ fn str_param<'a>(params: &'a Value, name: &str) -> Result<&'a str, JsonRpcError>
         .map(str::trim)
         .filter(|value| !value.is_empty())
         .ok_or_else(|| rpc_err(1002, format!("{name} required"), "INVALID_PARAMS"))
+}
+
+fn branch_rpc_err(error: BranchError) -> JsonRpcError {
+    let code = match error {
+        BranchError::Failed | BranchError::GitUnavailable => 1000,
+        _ => 1002,
+    };
+    let error_code = match error {
+        BranchError::NotGit => "GIT_NOT_REPOSITORY",
+        BranchError::InvalidName => "GIT_BRANCH_INVALID_NAME",
+        BranchError::Exists => "GIT_BRANCH_EXISTS",
+        BranchError::NotFound => "GIT_BRANCH_NOT_FOUND",
+        BranchError::AlreadyCurrent => "GIT_BRANCH_ALREADY_CURRENT",
+        BranchError::WorktreeConflict => "GIT_BRANCH_WORKTREE_CONFLICT",
+        BranchError::InUse => "GIT_BRANCH_IN_USE",
+        BranchError::GitUnavailable => "GIT_UNAVAILABLE",
+        BranchError::Failed => "GIT_BRANCH_FAILED",
+    };
+    rpc_err(code, error.message(), error_code)
+}
+
+/// Branch operations edit the local checkout, which remote-hosted projects do
+/// not have.
+async fn ensure_local_branch_project(
+    state: &Arc<Mutex<AppState>>,
+    project: &str,
+) -> Result<(), JsonRpcError> {
+    if !Path::new(project).exists() {
+        return Err(rpc_err(
+            1002,
+            "projectPath does not exist",
+            "INVALID_PARAMS",
+        ));
+    }
+    let remote = {
+        let st = state.lock().await;
+        st.db
+            .remote_workspace_for_path(project)
+            .map_err(|e| rpc_err(1002, e.to_string(), "INVALID_PARAMS"))?
+    };
+    if remote.is_some() {
+        return Err(rpc_err(
+            1002,
+            "远程项目暂不支持切换分支",
+            "GIT_REMOTE_UNSUPPORTED",
+        ));
+    }
+    Ok(())
 }
 
 pub(super) async fn handle(
@@ -95,6 +144,43 @@ pub(super) async fn handle(
                 })
                 .collect();
             Ok(json!({ "entries": entries }))
+        }
+        "git.branches" => {
+            let project = str_param(&params, "projectPath")?;
+            ensure_local_branch_project(state, project).await?;
+            let listed = list_branches(
+                &crate::git::executor::HardenedGit::new(),
+                Path::new(project),
+            )
+            .await
+            .map_err(branch_rpc_err)?;
+            serde_json::to_value(listed).map_err(|e| rpc_err(1000, e.to_string(), "INTERNAL"))
+        }
+        "git.createBranch" => {
+            let project = str_param(&params, "projectPath")?;
+            let name = str_param(&params, "name")?;
+            ensure_local_branch_project(state, project).await?;
+            let listed = create_and_switch_branch(
+                &crate::git::executor::HardenedGit::new(),
+                Path::new(project),
+                name,
+            )
+            .await
+            .map_err(branch_rpc_err)?;
+            serde_json::to_value(listed).map_err(|e| rpc_err(1000, e.to_string(), "INTERNAL"))
+        }
+        "git.switchBranch" => {
+            let project = str_param(&params, "projectPath")?;
+            let name = str_param(&params, "name")?;
+            ensure_local_branch_project(state, project).await?;
+            let listed = switch_branch(
+                &crate::git::executor::HardenedGit::new(),
+                Path::new(project),
+                name,
+            )
+            .await
+            .map_err(branch_rpc_err)?;
+            serde_json::to_value(listed).map_err(|e| rpc_err(1000, e.to_string(), "INTERNAL"))
         }
         _ => Err(rpc_err(
             -32601,

@@ -124,6 +124,7 @@ import type {
   WorktreeOverview,
   WorktreeSetupLog,
   GitBadgeState,
+  GitBranchesState,
   GitHistoryState,
   GitRollbackResult,
   GitPushPlan,
@@ -848,6 +849,15 @@ export const api = {
   /** Git state for the composer badge; never fabricates a branch (ADR 0017). */
   gitBadge: (projectPath: string) =>
     invoke<GitBadgeState>(IPC.invoke.gitBadge, { projectPath }),
+  /** Local branches for the composer's branch section. */
+  gitBranches: (projectPath: string) =>
+    invoke<GitBranchesState>(IPC.invoke.gitBranches, { projectPath }),
+  /** Create a branch at HEAD and switch to it. */
+  gitCreateBranch: (projectPath: string, name: string) =>
+    invoke<GitBranchesState>(IPC.invoke.gitCreateBranch, { projectPath, name }),
+  /** Switch to an existing local branch. */
+  gitSwitchBranch: (projectPath: string, name: string) =>
+    invoke<GitBranchesState>(IPC.invoke.gitSwitchBranch, { projectPath, name }),
   /** Recent saved versions for the composer's version-history panel. */
   gitHistory: (projectPath: string, limit = 20) =>
     invoke<GitHistoryState>(IPC.invoke.gitHistory, { projectPath, limit }),

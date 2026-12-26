@@ -106,8 +106,8 @@ test("界面文案不含英文 git 术语，代码不硬编码默认分支名（
   const zhCN = await readLocale("zh-CN");
   const en = await readLocale("en");
   const block = (text, from, to) => text.slice(text.indexOf(from), text.indexOf(to));
-  const zhBackup = block(zhCN, "gitBackup: {", "untitledTask:");
-  const enBackup = block(en, "gitBackup: {", "untitledTask:");
+  const zhBackup = block(zhCN, "gitBackup: {", "gitBranches: {");
+  const enBackup = block(en, "gitBackup: {", "gitBranches: {");
   assert.doesNotMatch(zhBackup, /\b(push|HEAD|commit|ref)\b/i);
   assert.doesNotMatch(enBackup, /\b(push|HEAD|commit|ref)\b/i);
   assert.ok(zhBackup.includes('button: "备份到远程"'));

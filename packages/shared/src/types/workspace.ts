@@ -95,6 +95,13 @@ export type GitBadgeState = {
   detached: boolean;
 };
 
+/** Local branches shown in the composer's branch section (`git.branches`). */
+export type GitBranchesState = {
+  current: string | null;
+  branches: string[];
+  detached: boolean;
+};
+
 /** One saved version shown in the composer's history panel (`git.history`). */
 export type GitHistoryEntry = {
   hash: string;

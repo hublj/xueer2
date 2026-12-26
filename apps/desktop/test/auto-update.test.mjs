@@ -50,7 +50,7 @@ const [
   read("../../../packages/i18n/src/locales/zh-CN/index.ts"),
   read("../../../packages/shared/src/changelog.ts"),
   read("../../../packages/shared/src/changelog-loader.ts"),
-  read("../../../packages/shared/src/changelog-zh-CN-2.0.ts"),
+  read("../../../packages/shared/src/changelog-zh-CN-2.1.ts"),
 ]);
 
 test("update IPC channels are declared and whitelisted for the preload bridge", () => {
@@ -200,7 +200,7 @@ test("renderer exposes the updates API, banner and settings row", () => {
   assert.match(settingsSource, /<ReleaseNotesDialog/);
   assert.match(releaseNotesDialogSource, /loadChangelogCatalog\(locale\)/);
   assert.match(releaseNotesDialogSource, /setLoadedCatalog\(\{ locale, entries: catalog \}\)/);
-  assert.match(changelogLoaderSource, /import\("\.\/changelog-zh-CN-2\.0\.js"\)/);
+  assert.match(changelogLoaderSource, /import\("\.\/changelog-zh-CN-2\.1\.js"\)/);
   assert.match(releaseNotesDialogSource, /new Intl\.DateTimeFormat\(locale,/);
   assert.match(releaseNotesDialogSource, /role="dialog"/);
   assert.match(releaseNotesDialogSource, /aria-modal="true"/);
@@ -351,7 +351,7 @@ test("shared shipped-locale changelog is the in-app notes source of truth", () =
   assert.match(changelogSource, /export const CHANGELOG/);
   assert.match(changelogSource, /formatChangelogNotes/);
   assert.match(changelogSource, /"zh-CN"/);
-  assert.match(currentChangelogSource, /version: "2\.0\.1"/);
+  assert.match(currentChangelogSource, /version: "2\.1\.0"/);
   assert.match(
     mainSource,
     /getLocale:\s*\(\)\s*=>\s*(?:updaterLocale|mainState\.updaterLocale)/,

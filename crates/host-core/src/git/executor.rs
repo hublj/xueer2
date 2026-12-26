@@ -235,6 +235,31 @@ impl HardenedGit {
         self.runner.run(dir, &refs).await
     }
 
+    /// Run git with an explicit extra `-c` override and keep the exit status.
+    /// Branch switching needs this: the exit status distinguishes a conflicting
+    /// working tree from a missing branch, and checkout applies filter drivers.
+    pub async fn output_with_config(
+        &self,
+        dir: &Path,
+        config: &[String],
+        args: &[&str],
+    ) -> Result<GitOutput, GitError> {
+        let screened = self.screen(args)?;
+        let mut full: Vec<String> = Vec::with_capacity(config.len() * 2 + screened.len());
+        for entry in config {
+            full.push("-c".to_string());
+            full.push(entry.clone());
+        }
+        full.extend(screened.iter().map(|arg| arg.to_string()));
+        let refs: Vec<&str> = full.iter().map(String::as_str).collect();
+        let output = self.runner.output(dir, &refs).await?;
+        Ok(GitOutput {
+            status: output.status,
+            stdout: output.stdout,
+            stderr: output.stderr,
+        })
+    }
+
     /// Screen an argument list. Arguments after `--` are operands and are
     /// never options; every argument is classified by its leading dash first,
     /// so only a value that is not an option reaches out unchecked.

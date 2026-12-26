@@ -4,9 +4,10 @@ import { useTranslation } from "react-i18next";
 import type { GitHistoryEntry, GitHistoryState } from "@xueer/shared";
 import type { GitPushPlan } from "@xueer/shared";
 import { api } from "../../../lib/api";
+import { GIT_CHANGED_EVENT } from "./git-events";
+import { GitBranchSection } from "./GitBranchSection";
 
-/** Badge and panel share one refresh signal after a restore, without polling lag. */
-export const GIT_CHANGED_EVENT = "xueer:git-changed";
+export { GIT_CHANGED_EVENT };
 
 const HISTORY_LIMIT = 20;
 
@@ -222,6 +223,8 @@ export function GitHistoryPanel({
           </button>
         </span>
       </header>
+
+      <GitBranchSection projectPath={projectPath} />
 
       {notice ? (
         <p className="composer-git-history-notice" role="status">

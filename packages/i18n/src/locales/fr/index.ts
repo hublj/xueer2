@@ -1017,6 +1017,32 @@ kernelHealth: {
       "changed": "Le projet a changé depuis la vérification. Vérifiez à nouveau les détails de la sauvegarde.",
       "failed": "La sauvegarde a échoué. Réessayez plus tard."
     },
+    "gitBranches": {
+      "title": "Branches",
+      "current": "Actuelle",
+      "detached": "Aucune branche active",
+      "loading": "Chargement des branches…",
+      "empty": "Aucune branche pour le moment",
+      "create": "Nouvelle branche",
+      "namePlaceholder": "Saisissez le nom de la nouvelle branche",
+      "createAndSwitch": "Créer et basculer",
+      "cancel": "Annuler",
+      "creating": "Création…",
+      "switching": "Basculement…",
+      "switch": "Basculer",
+      "switched": "Basculé sur la branche {{branch}}",
+      "created": "Branche {{branch}} créée et activée",
+      "invalidName": "Ce nom de branche n'est pas valide. Choisissez-en un autre.",
+      "exists": "Cette branche existe déjà.",
+      "notFound": "Cette branche n'existe plus. Actualisez et réessayez.",
+      "alreadyCurrent": "Vous êtes déjà sur cette branche.",
+      "conflict": "Des modifications non enregistrées entrent en conflit avec le changement de branche. Enregistrez-les ou sauvegardez-les d'abord.",
+      "inUse": "Cette branche est utilisée dans un autre dossier de travail et ne peut pas être activée.",
+      "notGit": "Ce projet n'est pas encore un dépôt Git.",
+      "remote": "Le changement de branche n'est pas encore pris en charge pour les projets distants.",
+      "gitMissing": "Git est introuvable. Vérifiez qu'il est installé sur cet ordinateur.",
+      "failed": "Le changement de branche a échoué. Réessayez plus tard."
+    },
     "untitledTask": "Nouvelle tâche"
   },
   "session": {

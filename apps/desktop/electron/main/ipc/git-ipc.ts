@@ -53,6 +53,26 @@ export function registerGitIpc({ registrar, getHost }: GitIpcDependencies): void
     });
   });
 
+  registrar.handle(IPC.invoke.gitBranches, async (input: unknown) =>
+    host().call("git.branches", {
+      projectPath: requiredText(input, "projectPath"),
+    }),
+  );
+
+  registrar.handle(IPC.invoke.gitCreateBranch, async (input: unknown) =>
+    host().call("git.createBranch", {
+      projectPath: requiredText(input, "projectPath"),
+      name: requiredText(input, "name"),
+    }),
+  );
+
+  registrar.handle(IPC.invoke.gitSwitchBranch, async (input: unknown) =>
+    host().call("git.switchBranch", {
+      projectPath: requiredText(input, "projectPath"),
+      name: requiredText(input, "name"),
+    }),
+  );
+
   // Rollback goes through the host's native Git tool. The UI owns the
   // confirmation dialog; the tool saves the current worktree before it
   // restores the chosen version, so no unsaved work is thrown away.

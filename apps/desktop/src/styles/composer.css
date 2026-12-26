@@ -938,6 +938,166 @@
   color: var(--ds-bg-primary);
 }
 
+/* Branch section at the top of the history panel. */
+.composer-git-branches {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--ds-border-subtle);
+}
+
+.composer-git-branches-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.composer-git-branches-title {
+  flex: 0 0 auto;
+  color: var(--ds-text-muted);
+  font-size: var(--text-xs);
+}
+
+.composer-git-branches-current {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  color: var(--ds-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer-git-branches-detached {
+  color: var(--ds-text-muted);
+  font-family: inherit;
+}
+
+.composer-git-branches-new,
+.composer-git-branches-switch,
+.composer-git-branches-submit,
+.composer-git-branches-cancel {
+  flex: 0 0 auto;
+  border-radius: var(--radius-sm);
+  padding: 3px 8px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-compact);
+  transition: background var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.composer-git-branches-new,
+.composer-git-branches-switch,
+.composer-git-branches-cancel {
+  background: var(--ds-bg-chip);
+  color: var(--ds-text-secondary);
+}
+
+.composer-git-branches-new:hover:not(:disabled),
+.composer-git-branches-switch:hover:not(:disabled),
+.composer-git-branches-cancel:hover:not(:disabled) {
+  background: var(--ds-bg-hover);
+  color: var(--ds-text-primary);
+}
+
+.composer-git-branches-submit {
+  background: var(--ds-accent);
+  color: var(--ds-bg-primary);
+}
+
+.composer-git-branches-new:disabled,
+.composer-git-branches-switch:disabled,
+.composer-git-branches-submit:disabled,
+.composer-git-branches-cancel:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.composer-git-branches-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.composer-git-branches-input {
+  min-width: 0;
+  flex: 1 1 auto;
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  background: var(--ds-bg-primary);
+  color: var(--ds-text-primary);
+  font-size: var(--text-xs);
+  line-height: var(--leading-compact);
+}
+
+.composer-git-branches-input:focus {
+  border-color: var(--ds-accent);
+  outline: none;
+}
+
+.composer-git-branches-state {
+  margin: 0;
+  padding: 4px 0;
+  color: var(--ds-text-muted);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.composer-git-branches-notice {
+  margin: 0;
+  color: var(--ds-success);
+  font-size: var(--text-xs);
+  line-height: var(--leading-compact);
+}
+
+.composer-git-branches-notice-error {
+  color: var(--ds-error);
+}
+
+.composer-git-branches-list {
+  max-height: 132px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.composer-git-branches-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 2px;
+  border-radius: var(--radius-sm);
+}
+
+.composer-git-branches-row:hover {
+  background: var(--ds-bg-hover);
+}
+
+.composer-git-branches-name {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  color: var(--ds-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer-git-branches-badge {
+  flex: 0 0 auto;
+  border-radius: var(--radius-xs);
+  padding: 2px 6px;
+  background: var(--ds-bg-chip);
+  color: var(--ds-text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-compact);
+}
+
 .icon-btn {
   display: inline-flex;
   height: 28px;

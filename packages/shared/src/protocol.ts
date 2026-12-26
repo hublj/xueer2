@@ -2,7 +2,7 @@ export const PROTOCOL_VERSION = 11 as const;
 export const SCHEMA_VERSION = 16 as const;
 export const APP_ID = "com.xueer.app";
 export const APP_NAME = "雪儿";
-export const APP_VERSION = "2.0.1";
+export const APP_VERSION = "2.1.0";
 /**
  * Vendored Pi kernel version. Kept in sync with vendor/pi/upstream.json by
  * `pnpm check:pi-kernel` and rewritten by `pnpm kernel:upgrade`.
@@ -245,6 +245,12 @@ export const IPC = {
     gitHistory: "xueer/git/history",
     /** Restore the project to one saved version; the UI asks for confirmation. */
     gitRollback: "xueer/git/rollback",
+    /** Local branches available to create or switch in the git panel. */
+    gitBranches: "xueer/git/branches",
+    /** Create a branch at HEAD and switch to it. */
+    gitCreateBranch: "xueer/git/createBranch",
+    /** Switch to an existing local branch. */
+    gitSwitchBranch: "xueer/git/switchBranch",
     /** Read-only backup plan: where it would go and how many versions are new. */
     gitPushPreview: "xueer/git/pushPreview",
     /** Send the confirmed versions to the remote; the UI asks for confirmation. */

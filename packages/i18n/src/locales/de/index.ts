@@ -1017,6 +1017,32 @@ kernelHealth: {
       "changed": "Das Projekt hat sich seit der Prüfung geändert. Sieh dir die Sicherungsdetails bitte erneut an.",
       "failed": "Sicherung fehlgeschlagen. Bitte versuche es später erneut."
     },
+    "gitBranches": {
+      "title": "Branches",
+      "current": "Aktuell",
+      "detached": "Auf keinem Branch",
+      "loading": "Branches werden geladen…",
+      "empty": "Noch keine Branches",
+      "create": "Neuer Branch",
+      "namePlaceholder": "Namen des neuen Branch eingeben",
+      "createAndSwitch": "Erstellen und wechseln",
+      "cancel": "Abbrechen",
+      "creating": "Wird erstellt…",
+      "switching": "Wird gewechselt…",
+      "switch": "Wechseln",
+      "switched": "Zu {{branch}} gewechselt",
+      "created": "Branch {{branch}} erstellt und gewechselt",
+      "invalidName": "Dieser Branch-Name ist ungültig. Bitte wähle einen anderen.",
+      "exists": "Diesen Branch gibt es bereits.",
+      "notFound": "Diesen Branch gibt es nicht mehr. Bitte aktualisiere und versuche es erneut.",
+      "alreadyCurrent": "Du bist bereits auf diesem Branch.",
+      "conflict": "Es gibt ungespeicherte Änderungen, die mit dem Branch-Wechsel kollidieren. Bitte zuerst sichern.",
+      "inUse": "Dieser Branch ist in einem anderen Arbeitsordner ausgecheckt und kann nicht gewechselt werden.",
+      "notGit": "Dieses Projekt ist noch kein Git-Repository.",
+      "remote": "Bei Remote-Projekten wird das Wechseln von Branches noch nicht unterstützt.",
+      "gitMissing": "Git wurde nicht gefunden. Bitte stelle sicher, dass Git installiert ist.",
+      "failed": "Branch-Aktion fehlgeschlagen. Bitte später erneut versuchen."
+    },
     "untitledTask": "Neue Aufgabe"
   },
   "session": {

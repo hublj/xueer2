@@ -11,8 +11,8 @@ import { loadChangelogCatalog } from "./changelog-loader.js";
 describe("changelog catalog", () => {
   it("keeps only the current release line, newest first", () => {
     const versions = CHANGELOG["zh-CN"].map((entry) => entry.version);
-    expect(versions[0]).toBe("2.0.1");
-    expect(versions).toEqual(["2.0.1", "2.0.0"]);
+    expect(versions[0]).toBe("2.1.0");
+    expect(versions).toEqual(["2.1.0"]);
     for (const version of versions) expect(version).not.toMatch(/-/);
   });
 
@@ -26,15 +26,16 @@ describe("changelog catalog", () => {
   });
 
   it("looks up and formats notes", () => {
-    const entry = getChangelogEntry("v2.0.0");
-    expect(entry?.version).toBe("2.0.0");
-    const notes = formatChangelogNotes("2.0.0");
+    const entry = getChangelogEntry("v2.1.0");
+    expect(entry?.version).toBe("2.1.0");
+    const notes = formatChangelogNotes("2.1.0");
     expect(notes).toMatch(/^• /);
     expect(notes?.split("\n").length).toBe(
-      getChangelogEntry("2.0.0")?.highlights.length,
+      getChangelogEntry("2.1.0")?.highlights.length,
     );
     expect(formatChangelogNotes("9.9.9")).toBeUndefined();
     // Older release lines live in Git history, not in the shipped catalog.
+    expect(formatChangelogNotes("2.0.1")).toBeUndefined();
     expect(formatChangelogNotes("1.11.1")).toBeUndefined();
     expect(formatChangelogNotes("1.10.2")).toBeUndefined();
     expect(formatChangelogNotes("1.2.0")).toBeUndefined();
