@@ -1,4 +1,4 @@
-﻿import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { createRequire } from "node:module";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
@@ -28,6 +28,13 @@ test("Git timeout releases file listing and preview even when child pipes never 
   globalThis.pi = { workspace: { get: async () => ({ path: root }) }, plugin: { getDataPath: async () => null, getSettings: async () => ({}) } };
   delete require.cache[entry];
   const plugin = require(entry);
+  const realSetTimeout = globalThis.setTimeout;
+  const within = (promise, label) => Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      realSetTimeout(() => reject(new Error(`${label} must not wait for close after the deadline`)), 2000);
+    }),
+  ]);
   try {
     await plugin.onLoad();
     t.mock.timers.enable({ apis: ["setTimeout"] });
@@ -36,15 +43,14 @@ test("Git timeout releases file listing and preview even when child pipes never 
     const read = plugin.onPanelInvoke("fm.read", { path: "note.txt" }).then(value => { preview = value; });
     await ready;
     t.mock.timers.tick(plugin.internals.GIT_TIMEOUT_MS);
-    await new Promise(resolve => setImmediate(resolve));
     assert.equal(killed, true);
+    await within(list, "listing");
     assert.equal(listing?.ok, true, "listing must not wait for close after the deadline");
     assert.deepEqual(listing.entries.map(item => item.name), ["note.txt"]);
     assert.equal(listing.git.available, false);
-    await read;
+    await within(read, "preview");
     assert.equal(preview.ok, true);
     assert.equal(preview.text, "preview bytes");
-    await list;
   } finally {
     t.mock.timers.reset();
     await plugin.onUnload();
