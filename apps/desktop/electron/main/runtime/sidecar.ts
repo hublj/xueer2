@@ -17,6 +17,8 @@ import { resolveComputerUseProvider } from "../computer-use/provider";
 import { requestComputerApproval } from "../computer-use/approval";
 import type { ComputerCursorOverlay } from "../computer-use/cursor-overlay";
 import { registerPluginDevTools } from "../plugin-dev-tools";
+import { registerPiPackagesTools } from "../pi-packages-tools";
+import { readNpmPath } from "../npm-preferences";
 import { resolveLocalFile } from "../browser-view";
 import { catalogModelConfigFor } from "../models-dev-catalog";
 import { AgentSidecar } from "../agent-sidecar";
@@ -723,6 +725,12 @@ export function createSidecarRuntime({
       }
       sendToRenderer(IPC.event.pluginChanged,{ reason: "scaffold" });
     },
+  });
+  // Pi npm plugins (ADR 0356): the agent manages the same store the Plugins
+  // page shows. The sidecar host-authorises these calls before they run.
+  registerPiPackagesTools(s, {
+    getNpmPath: () => readNpmPath(dataDir),
+    onChanged: () => sendToRenderer(IPC.event.pluginChanged, { reason: "piPackages" }),
   });
   runtimeState.sidecar = s;
   if (runtimeState.host) s.setHost(runtimeState.host);

@@ -226,8 +226,12 @@ that resolve inside the agent directory become trusted extension specs
 (`source: "user"`, id `pi-package:<realpath>`), appended after plugin
 contributions and deduplicated by entry path. Installing is the trust
 decision; new sessions pick the package up. Plugins page section
-`PiPackagesPanel` and `pnpm pi:add` / `pnpm pi:remove` / `pnpm pi:list` share
-`@xueer/agent-runtime/pi-packages`.
+`PiPackagesPanel`, the agent tools `PiPluginList` / `PiPluginInstall` /
+`PiPluginRemove` (Agent mode only, deferred behind `ToolSearch`, host-approved
+for install/remove), and `pnpm pi:add` / `pnpm pi:remove` / `pnpm pi:list` share
+`@xueer/agent-runtime/pi-packages`. A successful install or remove from either
+the panel or the agent emits `pluginChanged` with reason `piPackages`; an
+open `PiPackagesPanel` refreshes on that event.
 
 ## 4. Loading and runtime
 
@@ -527,7 +531,7 @@ No host-core RPC method, protocol version, or SQLite schema changes in v1.
 | `extensions/ui/prompt` | event | A prompt is pending |
 | `extensions/event/status` | event | `ui.setStatus` / `ui.setWorkingMessage` text changed |
 | `plugin/list` | request | Plugin rows carry `agentExtension` state, tool, command, custom-agent names, and diagnostics |
-| `event/pluginChanged` | event | Also fires when a session publishes commands, diagnostics, or model binding changes |
+| `event/pluginChanged` | event | Also fires when a session publishes commands, diagnostics, or model binding changes; reason `piPackages` after the agent or the panel changes Pi npm packages |
 
 All channels are sender-validated like other plugin channels. The MCP
 control plane exposes `extensions/commands/run` (write) and

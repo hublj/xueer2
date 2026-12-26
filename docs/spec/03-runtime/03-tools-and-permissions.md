@@ -137,6 +137,9 @@ Let the agent get things done, but stay under control by default.
 | `Computer` | high | Inspect and operate the one native window or application the user granted; disabled without an active scope grant ([computer-use](computer-use.md), ADR 0342) |
 | `asktool` | low | Ask one or more user questions and return the submitted answers as tool output |
 | `TodoWrite` | low | Replace the current Agent session checklist; host validates and persists the full ordered snapshot |
+| `PiPluginList` | low | List Pi npm plugins in Xueer's own Pi agent directory; read-only, auto-allowed |
+| `PiPluginInstall` | high | Install one npm-sourced Pi plugin into Xueer's Pi agent directory; host approval required unless the session allows it; new sessions load it |
+| `PiPluginRemove` | high | Uninstall one Pi npm plugin from Xueer's Pi agent directory; host approval required unless the session allows it |
 
 > Names may be fine-tuned during implementation, but semantics stay consistent.
 
@@ -154,6 +157,7 @@ their full schemas up front:
 
 - `BrowserPreview`
 - `PluginCheck`, `PluginScaffold`, and `PluginPack`
+- `PiPluginList`, `PiPluginInstall`, and `PiPluginRemove` (Agent mode only)
 - plugin-declared agent tools
 - `JevClassify` when the user enables Jev and saves a TypeSafe API key
 

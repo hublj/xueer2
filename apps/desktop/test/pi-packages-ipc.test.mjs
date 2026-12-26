@@ -92,3 +92,28 @@ test("rejects unsupported sources with INVALID_ARGUMENT before calling the servi
   );
   assert.deepEqual(calls, []);
 });
+
+test("announces install and real remove changes on onChanged", async () => {
+  const changes = [];
+  const handlers = new Map();
+  const listResult = { agentDir: "/agent", packages: [], failures: [] };
+  registerPiPackagesIpc({
+    handle: (channel, fn) => handlers.set(channel, fn),
+    getNpmPath: () => undefined,
+    onChanged: () => changes.push("changed"),
+    service: {
+      list: async () => listResult,
+      install: async (source) => ({ ...listResult, source }),
+      remove: async (source) => ({
+        ...listResult,
+        source,
+        removed: source === "npm:pi-foo",
+      }),
+    },
+  });
+  await handlers.get(IPC.invoke.piPackagesInstall)({ source: "pi-foo" });
+  await handlers.get(IPC.invoke.piPackagesRemove)({ source: "pi-foo" });
+  await handlers.get(IPC.invoke.piPackagesRemove)({ source: "pi-absent" });
+  await assert.rejects(() => handlers.get(IPC.invoke.piPackagesInstall)({ source: "git:github.com/u/r" }));
+  assert.deepEqual(changes, ["changed", "changed"]);
+});

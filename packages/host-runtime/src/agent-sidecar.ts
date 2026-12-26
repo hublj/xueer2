@@ -6,6 +6,8 @@ import type { ProcessExitHandler, StderrHandler } from "./host-process.js";
 // stderr lines kept per sidecar so an unexpected exit can be reported with the
 // process's last words instead of a bare "agent sidecar exited".
 const SIDECAR_STDERR_TAIL_LINES = 40;
+/** npm install/remove of a Pi plugin; approval waiting gets its own margin. */
+const PI_PLUGIN_INSTALL_TIMEOUT_MS = 300_000;
 
 export type SidecarNotificationHandler = (method: string, params: unknown) => void;
 
@@ -289,15 +291,24 @@ export class AgentSidecar {
     this.localToolControllers.set(key, controller);
     const imageGeneration = params.toolName === "GenerateImages";
     const computerUse = params.toolName === "Computer";
+    const piPluginMutation =
+      params.toolName === "PiPluginInstall" || params.toolName === "PiPluginRemove";
+    const piPlugin =
+      piPluginMutation || params.toolName === "PiPluginList";
     // High-risk local tools must be authorised by host-core before the local
     // handler runs. Running first and asking later would let a local tool
     // bypass the permission broker, which is the whole point of the gate.
-    const hostAuthorised = imageGeneration || computerUse;
+    // Pi plugin list is read-only, so host-core auto-allows it.
+    const hostAuthorised = imageGeneration || computerUse || piPlugin;
     const budget = imageGeneration
       ? IMAGE_BATCH_TIMEOUT_MS + 130_000
       : computerUse
         ? COMPUTER_CALL_TIMEOUT_MS + 30_000
-        : DEFAULT_RPC_TIMEOUT_MS;
+        : piPluginMutation
+          // npm may take a couple of minutes, and the host gate can wait for
+          // the user's approval without a deadline.
+          ? PI_PLUGIN_INSTALL_TIMEOUT_MS + 130_000
+          : DEFAULT_RPC_TIMEOUT_MS;
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       return await Promise.race([

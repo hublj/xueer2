@@ -33,6 +33,8 @@ export type PiPackagesIpcDeps = {
   getNpmPath: () => string | undefined;
   /** Test seam at the service boundary; production uses the agent-runtime module. */
   service?: PiPackagesService;
+  /** Called after an install or remove changed the stored package set. */
+  onChanged?: () => void;
 };
 
 function invalidArgument(message: string): Error {
@@ -71,7 +73,9 @@ export function registerPiPackagesIpc(deps: PiPackagesIpcDeps): void {
     IPC.invoke.piPackagesInstall,
     async (input: unknown): Promise<PiPackageInstallResult> => {
       const source = requireSource(input);
-      return service.install(source, options());
+      const result = await service.install(source, options());
+      deps.onChanged?.();
+      return result;
     },
   );
 
@@ -79,7 +83,9 @@ export function registerPiPackagesIpc(deps: PiPackagesIpcDeps): void {
     IPC.invoke.piPackagesRemove,
     async (input: unknown): Promise<PiPackageRemoveResult> => {
       const source = requireSource(input);
-      return service.remove(source, options());
+      const result = await service.remove(source, options());
+      if (result.removed) deps.onChanged?.();
+      return result;
     },
   );
 }

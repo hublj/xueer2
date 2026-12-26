@@ -10,7 +10,13 @@ const sidecars: AgentSidecar[] = [];
 afterEach(async () => {
   await Promise.all(sidecars.splice(0).map((sidecar) => sidecar.dispose()));
 });
-function harness(allowed = true, childSource = child, esm = false) {
+function harness(
+  allowed = true,
+  childSource = child,
+  esm = false,
+  toolName = "GenerateImages",
+  args: Record<string, unknown> = { items: [{ prompt: "image" }] },
+) {
   const sidecar = new AgentSidecar({
     launch: { command: process.execPath, args: [...(esm ? ["--input-type=module"] : []), "-e", childSource] },
     onStderr: () => {},
@@ -33,8 +39,8 @@ function harness(allowed = true, childSource = child, esm = false) {
         sessionId: "s",
         toolCallId,
         mode,
-        toolName: "GenerateImages",
-        args: { items: [{ prompt: "image" }] },
+        toolName,
+        args,
       },
     });
   return { sidecar, calls, execute };
@@ -116,4 +122,34 @@ it("tools.abort reaches the in-flight request and still forwards host cancellati
   });
   expect((await pending).ok).toBe(false);
   expect(calls).toEqual(["tools.execute", "tools.abort"]);
+});
+
+it("authorizes every Pi plugin tool through the host before the local handler runs", async () => {
+  for (const toolName of ["PiPluginList", "PiPluginInstall", "PiPluginRemove"]) {
+    const { sidecar, calls, execute } = harness(
+      true,
+      child,
+      false,
+      toolName,
+      { source: "pi-foo" },
+    );
+    sidecar.setLocalTool(toolName, async () => {
+      calls.push("ran");
+      return { ok: true, content: "ok" };
+    });
+    expect((await execute()).ok).toBe(true);
+    expect(calls).toEqual(["tools.execute", "ran"]);
+    await sidecar.dispose();
+  }
+});
+
+it("denied and Plan-mode Pi plugin mutations never reach the local handler", async () => {
+  const { sidecar, execute } = harness(false, child, false, "PiPluginInstall", {
+    source: "pi-foo",
+  });
+  const install = vi.fn().mockResolvedValue({ ok: true, content: "installed" });
+  sidecar.setLocalTool("PiPluginInstall", install);
+  expect((await execute()).ok).toBe(false);
+  expect((await execute("plan")).ok).toBe(false);
+  expect(install).not.toHaveBeenCalled();
 });

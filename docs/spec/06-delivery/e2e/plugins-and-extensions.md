@@ -3997,3 +3997,25 @@ Electron and real-host lifecycle verification remain manual/CI coverage.
 ## E2E-ISSUE-2184
 
 Load the actual bundled plugin in an isolated workspace. Create a file and Unicode directory, rename and move the file; verify disk entries and response metadata. Invalid create/rename names fail before writing, and duplicate destinations are refused. Coverage: apps/desktop/test/file-manager-mutations.test.mjs. Existing Electron directory-location path also passes.
+
+## E2E-PI-PLUGIN-agent-tools: Agent manages Pi npm plugins through the host gate
+
+In an Agent-mode session, `PiPluginList`, `PiPluginInstall` and
+`PiPluginRemove` appear under On-demand tools and activate through
+`ToolSearch`; Plan and Goal never offer them. Listing returns the store at
+`~/.xueer/agent` with each package's source, version and extension count.
+Install/remove prompt for approval in `ask` and `accept-edits` (the approval
+card names the Pi npm plugin action); `PiPluginList` is auto-allowed, and
+`auto` allows the mutation. Denied or Plan-mode calls never reach the local
+handler. A successful change emits `pluginChanged` with reason `piPackages`,
+and an open `PiPackagesPanel` shows the new row without being reopened; new
+sessions load the package and the current session keeps its runtime. Only npm
+sources are accepted and `--ignore-scripts` stays in force.
+
+Automation: `node --test apps/desktop/test/pi-packages-tools.test.mjs
+apps/desktop/test/pi-packages-ipc.test.mjs` (tool handlers, IPC and change
+announcement), `packages/host-runtime/src/image-generation-bridge.test.ts`
+(host-authorisation gate, Plan/denied fail-closed), the Pi plugin management
+test in `packages/agent-runtime/src/runtime.test.ts` (catalog, schema, mode
+scoping, host call), and host-core `pi_plugin` tests (risk, approval,
+contract-mode deny, desktop authorisation).

@@ -30,6 +30,7 @@ import { imageGenerationDescription, imageGenerationParameters } from "./image-g
 import { todoWriteDescription, todoWriteParameters } from "./todo-tool.js";
 import { createJevClassifierTool } from "./jev-classifier-tool.js";
 import { scheduledToolParameters, scheduledToolDescriptions } from "./scheduled-tools.js";
+import { piPluginToolParameters, piPluginToolDescriptions } from "./pi-plugin-tools.js";
 import { withPiFileOpToolNames } from "./pi-file-ops.js";
 import { remoteMutationIdentity } from "./remote-workspace.js";
 import { randomUUID } from "node:crypto";
@@ -3663,6 +3664,7 @@ Do not invent objections or turn speculative risks into blockers. Stop when the 
       if (toolName === "GenerateImages") return imageGenerationDescription;
       if (toolName === "Computer") return this.computerUseDirect ? computerDirectDescription : computerUseDescription;
       if (scheduledToolDescriptions[toolName]) return scheduledToolDescriptions[toolName];
+      if (piPluginToolDescriptions[toolName]) return piPluginToolDescriptions[toolName];
       switch (toolName) {
         case "BrowserPreview":
           return "Open an HTML file in Xueer's built-in browser panel. `path` may be relative to a project folder or this session's scratch directory, or an absolute path inside those roots. No project is required for scratch previews. The preview live-reloads on later edits to the file or its sibling assets, so call once per page.";
@@ -3923,6 +3925,7 @@ Do not invent objections or turn speculative risks into blockers. Stop when the 
       // Native Git tools: the schema and the description come from the same
       // declaration object that the fixed-tool policy snapshot hashes.
       ...GIT_TOOL_PARAMETER_SHAPES,
+      ...piPluginToolParameters,
     };
     const exec = (toolName: string): AgentTool => {
       const run: AgentTool["execute"] = async (
@@ -4521,7 +4524,9 @@ Do not invent objections or turn speculative risks into blockers. Stop when the 
             ...[...GIT_TOOL_NAMES],
           ]
         : ["Read", "Glob", "Grep", "BrowserPreview", "Bash", "Write", "Edit"];
-    if (agentLevel) tools.push("PluginScaffold", "PluginPack", "GenerateImages");
+    if (agentLevel) {
+      tools.push("PluginScaffold", "PluginPack", "GenerateImages", ...Object.keys(piPluginToolParameters));
+    }
     // Scheduled tasks and computer use belong to the builtin Agent mode
     // itself; the Host refuses them in every other mode.
     if (agentLevel && this.modeState.offersAgentModeOnlyTools()) {
@@ -4830,6 +4835,12 @@ Do not invent objections or turn speculative risks into blockers. Stop when the 
         return "Create a Xueer plugin from a template.";
       case "PluginPack":
         return "Validate and package a Xueer plugin.";
+      case "PiPluginList":
+        return "List installed Pi npm plugins.";
+      case "PiPluginInstall":
+        return "Install a Pi npm plugin.";
+      case "PiPluginRemove":
+        return "Uninstall a Pi npm plugin.";
       default:
         return this.compactToolDescription(tool.description);
     }

@@ -1370,7 +1370,12 @@ pub async fn execute_tool_with_file_lease(
         // Both run in Electron main after the host authorises them:
         // image generation needs a provider SDK, and computer use needs
         // a provider plus Chromium capture (ADR 0342).
-        "GenerateImages" | "Computer" => Ok(serde_json::json!({ "authorized": true })),
+        // Pi plugin list/install/remove run in Electron main too, beside the
+        // Plugins page's Pi package store (ADR 0356); the host still owns the
+        // permission decision before main may touch that store.
+        "GenerateImages" | "Computer" | "PiPluginList" | "PiPluginInstall" | "PiPluginRemove" => {
+            Ok(serde_json::json!({ "authorized": true }))
+        }
         "Read" | "Glob" | "Grep" | "Write" | "Edit" => {
             run_file_tool(
                 workspace,
@@ -3672,6 +3677,22 @@ mod tests {
                 > MCP_CONNECT_TIMEOUT_MS + MCP_TOOL_DISCOVERY_TIMEOUT_MS + MCP_CALL_TIMEOUT_MS
         );
         assert_eq!(desktop_dispatch_timeout_ms(Some(5_000)), 5_000);
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn pi_plugin_tools_authorize_the_desktop_runner() {
+        for tool_name in ["PiPluginList", "PiPluginInstall", "PiPluginRemove"] {
+            let result = execute_tool(
+                None,
+                None,
+                tool_name,
+                &serde_json::json!({ "source": "pi-foo" }),
+                5_000,
+            )
+            .await;
+            assert!(result.ok, "{tool_name} must be authorised through the host gate");
+            assert_eq!(result.content["authorized"], true);
+        }
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]

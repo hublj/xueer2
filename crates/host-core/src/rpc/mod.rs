@@ -4906,6 +4906,9 @@ async fn handle_request(
                             match p.tool_name.as_str() {
                                 "Write" | "Edit" => "Modifies files in your workspace",
                                 "Bash" => "Runs a shell command in your workspace",
+                                "PiPluginInstall" | "PiPluginRemove" => {
+                                    "Installs or removes a Pi npm plugin (its extensions run in new sessions)"
+                                }
                                 name if name.starts_with("mcp_") => {
                                     "MCP server tool requires approval"
                                 }

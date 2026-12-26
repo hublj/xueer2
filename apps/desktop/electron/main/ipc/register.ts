@@ -451,6 +451,7 @@ export function registerIpcHandlers(dependencies: RegisterIpcDependencies) {
   registerPiPackagesIpc({
     handle,
     getNpmPath: () => readNpmPath(dataDir),
+    onChanged: () => sendToRenderer(IPC.event.pluginChanged, { reason: "piPackages" }),
   });
   registerAgentIpc({
     registrar,

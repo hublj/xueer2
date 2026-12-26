@@ -67,6 +67,15 @@ sessions keep their runtime and new sessions load the package.
   `piPackagesRemove` (`apps/desktop/electron/main/pi-packages-ipc.ts`).
 - CLI: `pnpm pi:add <package>`, `pnpm pi:remove <package>`, `pnpm pi:list`
   (`scripts/pi-packages.mjs`), using the built agent-runtime service.
+- Agent tools: `PiPluginList`, `PiPluginInstall`, `PiPluginRemove`
+  (`apps/desktop/electron/main/pi-packages-tools.ts`, declared in
+  `packages/agent-runtime/src/pi-plugin-tools.ts`). They call the same service,
+  are deferred behind `ToolSearch`, and exist only in Agent mode. All three
+  are main-process local tools authorised by host-core before the handler runs:
+  `PiPluginList` is low risk and auto-allowed; install/remove are high risk
+  and follow the normal approval flow. A successful install or remove emits
+  `pluginChanged` with reason `piPackages`, so an open Pi plugins panel
+  refreshes without being reopened.
 
 ## Consequences
 
@@ -80,6 +89,9 @@ sessions keep their runtime and new sessions load the package.
   changes those APIs, this module is the only adapter to adjust.
 - Scope is deliberately narrow: npm packages only, user scope only, no update
   command, no progress streaming from npm, and no per-package toggle.
+- The agent shares the owner's trust boundary: install/remove stay behind the
+  host permission gate (an approval card in `ask` / `accept-edits`), while
+  listing stays read-only and silent.
 - `resolve()` walks package metadata on each session launch; with no packages
   configured it is an empty pass.
 

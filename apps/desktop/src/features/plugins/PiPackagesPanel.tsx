@@ -46,6 +46,14 @@ export function PiPackagesPanel() {
     };
   }, [refresh]);
 
+  useEffect(() => {
+    // The agent installs and removes Pi plugins through its own tools; the
+    // main process announces those changes on the pluginChanged channel.
+    return api.onPluginChanged((event) => {
+      if (event.reason === "piPackages") void refresh();
+    });
+  }, [refresh]);
+
   async function install() {
     const trimmed = source.trim();
     if (!trimmed || busy) return;

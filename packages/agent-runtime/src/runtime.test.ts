@@ -3885,6 +3885,81 @@ describe("DesktopAgentRuntime deferred tool catalog", () => {
     }
   });
 
+  it("offers the Pi plugin management tools only in Agent mode, behind ToolSearch", async () => {
+    const host = {
+      call: vi.fn().mockResolvedValue({ ok: true, content: "installed" }),
+    };
+    const runtime = createRuntime({ host });
+    try {
+      const view = runtime as unknown as {
+        agent: {
+          state: {
+            tools: Array<{ name: string }>;
+            systemPrompt: string;
+          };
+        };
+        toolCatalog: Map<
+          string,
+          {
+            parameters: {
+              properties?: Record<string, unknown>;
+              required?: string[];
+            };
+            execute: (
+              id: string,
+              input: Record<string, unknown>,
+            ) => Promise<unknown>;
+          }
+        >;
+      };
+      const names = view.agent.state.tools.map((tool) => tool.name);
+      for (const name of ["PiPluginList", "PiPluginInstall", "PiPluginRemove"]) {
+        expect(names).not.toContain(name);
+        expect(view.agent.state.systemPrompt).toContain(name);
+      }
+      expect(view.toolCatalog.get("PiPluginList")!.parameters.properties).toEqual({});
+      expect(view.toolCatalog.get("PiPluginInstall")!.parameters.required).toEqual([
+        "source",
+      ]);
+      expect(view.toolCatalog.get("PiPluginRemove")!.parameters.required).toEqual([
+        "source",
+      ]);
+
+      await view.toolCatalog
+        .get("PiPluginInstall")!
+        .execute("call-pi-install", { source: "pi-foo" });
+      expect(host.call).toHaveBeenCalledWith(
+        "tools.execute",
+        expect.objectContaining({
+          toolName: "PiPluginInstall",
+          args: { source: "pi-foo" },
+        }),
+      );
+
+      const search = (runtime as any).toolCatalog.get("ToolSearch");
+      const found = await search.execute("search-pi", { query: "PiPluginInstall" });
+      expect(found.details.activated).toEqual(["PiPluginInstall"]);
+    } finally {
+      await runtime.dispose();
+    }
+
+    for (const mode of ["plan", "goal"] as const) {
+      const restricted = createRuntime({ mode });
+      try {
+        const view = restricted as unknown as {
+          agent: { state: { systemPrompt: string } };
+          toolCatalog: Map<string, unknown>;
+        };
+        expect(view.agent.state.systemPrompt).not.toContain("PiPluginList");
+        expect(view.agent.state.systemPrompt).not.toContain("PiPluginInstall");
+        expect(view.agent.state.systemPrompt).not.toContain("PiPluginRemove");
+        expect(view.toolCatalog.has("PiPluginInstall")).toBe(false);
+      } finally {
+        await restricted.dispose();
+      }
+    }
+  });
+
   it("starts Agent with core tools plus workspace search and discovery", async () => {
     const runtime = createRuntime({
       pluginTools: [
