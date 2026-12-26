@@ -281,6 +281,18 @@ describe("Pi 1.4 client identity", () => {
       await runtime.dispose();
     }
   });
+  it("exposes the ModelRegistry provider-inheritance surface used by Pi extension child sessions", async () => {
+    const runtime = createRuntime();
+    const internal = runtime as any;
+    const registry = internal.createExtensionBridge().modelRegistry;
+    expect(typeof registry.getRegisteredProviderIds).toBe("function");
+    expect(typeof registry.getRegisteredProviderConfig).toBe("function");
+    expect(typeof registry.getRegisteredNativeProvider).toBe("function");
+    expect(registry.getRegisteredProviderIds()).toEqual([]);
+    expect(registry.getRegisteredProviderConfig("deepseek")).toBeUndefined();
+    expect(registry.getRegisteredNativeProvider("deepseek")).toBeUndefined();
+    await runtime.dispose();
+  });
   it("forwards the desktop identity through a user prompt to the provider adapter", async () => {
     const runtime = createRuntime();
     const internal = runtime as unknown as {

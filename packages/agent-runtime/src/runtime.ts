@@ -3257,6 +3257,14 @@ Do not invent objections or turn speculative risks into blockers. Stop when the 
       }),
       hasConfiguredAuth: (model: { provider?: string }) =>
         typeof model.provider === "string" && hasConfiguredProvider(model.provider),
+      // Pi extensions (for example pi-subagents) read the full ModelRegistry
+      // surface when they inherit providers into child sessions. This host
+      // shim exposes the current session's own model plus extension agents,
+      // not separately registered native/extension providers, so there is
+      // nothing to inherit.
+      getRegisteredProviderIds: () => [],
+      getRegisteredProviderConfig: () => undefined,
+      getRegisteredNativeProvider: () => undefined,
     };
   }
 

@@ -7,6 +7,13 @@ import type { ChangelogEntry } from "./changelog.js";
  */
 export const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.1.1",
+    date: "2026-12-27",
+    highlights: [
+      "【修复·Pi 插件】补齐扩展模型注册表接口，Pi 官方插件（例如 pi-subagents）创建子代理时不再因为缺少注册表方法而失败，雪儿插件市场与 Pi 插件市场继续互不冲突。",
+    ],
+  },
+  {
     version: "2.1.0",
     date: "2026-12-27",
     highlights: [
