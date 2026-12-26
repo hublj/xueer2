@@ -171,14 +171,13 @@ test("plugin creation and packaging require agent-level tool policy", () => {
   );
   const builderStart = agentRuntimeSrc.lastIndexOf("const tools =", builderEnd);
   assert.ok(builderStart >= 0 && builderEnd > builderStart);
-  const builder = agentRuntimeSrc.slice(builderStart, builderEnd);
-  const agentBranchStart = builder.indexOf("if (agentLevel) tools.push");
-  assert.ok(agentBranchStart >= 0);
-  const nonAgentBranch = builder.slice(0, agentBranchStart);
+  const agentBranchStart = agentRuntimeSrc.indexOf("if (agentLevel) {", builderStart);
+  assert.ok(agentBranchStart > builderStart && agentBranchStart < builderEnd);
+  const nonAgentBranch = agentRuntimeSrc.slice(builderStart, agentBranchStart);
   assert.match(nonAgentBranch, /"PluginCheck"/);
   assert.doesNotMatch(nonAgentBranch, /PluginScaffold|PluginPack/);
   assert.match(
-    builder.slice(agentBranchStart),
+    agentRuntimeSrc.slice(agentBranchStart, builderEnd),
     /tools\.push\("PluginScaffold", "PluginPack"/,
   );
 });

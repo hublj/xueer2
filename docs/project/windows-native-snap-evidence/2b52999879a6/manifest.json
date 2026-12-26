@@ -8,15 +8,15 @@
   "buildCommand": "cargo build -p host-core --locked",
   "scope": "Clean-source Windows client replay, real Host, real RDP pointer, synthetic renderer. Author evidence; independent workflow rerun is separate.",
   "files": {
-    "baseline/host-stderr.txt": "8b3e81c51b468b331e10d523f6925bc4da8c526dd685c87744567a6389998025",
+    "baseline/host-stderr.txt": "813fdda50aaf78988fc01dc2061b48d391b074040cd70c229c8e8de709d406e1",
     "baseline/native-rpc.jsonl": "45bafcdb564cba6d3709b6ccbaa21af41c793612799d4f26cc5d993188297e31",
     "baseline/probe.log": "b66a1e8cef1aa191f005aa819d0ae90096aa6c56da0cbb044a40b0277997d24e",
     "baseline/ready.json": "fb2f67a8d98940d73af8d790fd9c86135160ef328d6944952944902ac93b0f4d",
     "baseline/result.json": "bab0241090149bf0ede5809d5a5550bac8a6b8262054d49340ef8e622069d59c",
     "baseline/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "baseline/stdout.txt": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+    "baseline/stdout.txt": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
     "candidate/after-fullscreen.png": "720478217b8b8070be481dfa4dc5b0a5eaa72c6316d32fab34304dc2742447b1",
-    "candidate/host-stderr.txt": "75068e5e2dcfeae5b217a242b6c7fe4c108985c4cc0bfd5d325d8ced744ad682",
+    "candidate/host-stderr.txt": "654494a8f743267ac633bf0d3ac52b058d30f6c5ecc8dccfbe22c981a0038897",
     "candidate/keyboardMaximized.png": "ad9f35944e3590d689d9b3fbf55c6438a5dac3b5f2e139576aba6f279da9a8c9",
     "candidate/left.png": "ba7bd348d928c658c3245f8bc4719cfa78e051683caa2b761707ae29121d25c8",
     "candidate/maximized.png": "ad9f35944e3590d689d9b3fbf55c6438a5dac3b5f2e139576aba6f279da9a8c9",
@@ -30,9 +30,9 @@
     "candidate/result.json": "5ea86fbd90fb4fc3065e213c073d20d4217da2cc30d892f94499dd644b5de47f",
     "candidate/right.png": "ba7bd348d928c658c3245f8bc4719cfa78e051683caa2b761707ae29121d25c8",
     "candidate/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "candidate/stdout.txt": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+    "candidate/stdout.txt": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
     "runner.log": "a062c9e58e2665ac9e48e131b9e93c671f1059b22ee66b911ccee5a4bf2ada1b",
     "source.json": "cd7f9e8eabce793773cbd7085ec6015ecda39a899be7bae0dec217af907d6c7c",
-    "summary.json": "8f21bb4e5822b938dd75f0c66c55d8d870c42ce867a8a20dafd46612868b9d7e"
+    "summary.json": "1514d455dfa35b3aa945e1568eccab5526c6bd71b6968fbd5868679f8f1d6bf1"
   }
 }

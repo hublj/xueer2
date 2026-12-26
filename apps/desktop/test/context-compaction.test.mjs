@@ -210,10 +210,10 @@ test("a checkpoint carries only the active user message past the boundary", () =
     /const messagesToSummarize = \[\s*\.\.\.preparation\.messagesToSummarize,\s*\.\.\.preparation\.turnPrefixMessages,\s*\.\.\.preparation\.retainedTail,\s*\]/,
   );
   assert.match(runtime, /turnPrefixMessages: \[\],\s*isSplitTurn: false/);
-  assert.match(runtime, /const latestUser = messagesToSummarize[\s\S]*?\.at\(-1\)/);
+  assert.match(runtime, /const latestUser = messages\.at\(-1\);/);
   assert.match(
     runtime,
-    /retentionMode === "active_turn" && latestUser \? \[latestUser\] : \[\]/,
+    /if \(compactionRetentionMode\(details\) === "completed_turn"\) return \[\];\s*const latestUser = messages\.at\(-1\);\s*return latestUser \? \[latestUser\] : \[\];/,
   );
   // Newest-first selection with the boundary message truncated, not dropped.
   assert.match(runtime, /function selectRetainedUserMessages\(/);

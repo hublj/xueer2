@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import * as crypto from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import test from "node:test";
@@ -12,6 +13,7 @@ const { outputText } = ts.transpileModule(source, {
 });
 const imports = {
   electron: { shell: {} },
+  "node:crypto": crypto,
   "node:fs": fs,
   "node:path": path,
   "@xueer/shared": { IPC },

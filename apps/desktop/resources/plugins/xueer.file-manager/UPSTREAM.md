@@ -46,7 +46,7 @@ or newer user-installed copies.
 | `LICENSE` | 1067 | `ebaec3ae096498a39f6b86e3ac8017e39818fb5aaff80b452349f94bc275ec0d` |
 | `README.md` | 42552 | `efa4aa4437c2dad1c335ef3d8463f218f0963418edda0f45aeb788b2b989c09b` |
 | `main.js` | 137944 | `d3a811f56a368f6d5aa115e1ca2669409b6b8d0faefd026ca6c14b5f2609c1fb` |
-| `manifest.json` | 42118 | `8ae434a470537109d571b09d225397f17d1cb7fb123ff9f49dbfc2752e6112ae` |
+| `manifest.json` | 42121 | `054790fe6bdb6c7efba2c205a6a63fa34e170661cf012f4cff82f222342d6c15` |
 | `package.json` | 25 | `8005a3491db7d92f36ac66369861589f9c47123d3a7c71e643fc2c06168cd45a` |
 | `remote-workspace.js` | 4150 | `aa8526fcf30220f58f21b278fc2736de9a1d2abedab9d320462a936add77b79c` |
 | `views/assets/index.js` | 6622971 | `6b06c807f5a4c81c9836aa349c91ac9d63cfddb3cf0cb48bbb1737e85b6ce167` |

@@ -72,8 +72,8 @@ exit 255
  * real forward, recording the pid its test can poll to prove it was reaped.
  */
 const NODE_FIXTURE = `#!/usr/bin/env node
-const fs = require("node:fs");
-const net = require("node:net");
+import fs from "node:fs";
+import net from "node:net";
 
 const args = process.argv.slice(2);
 const forwardAt = args.indexOf("-L");

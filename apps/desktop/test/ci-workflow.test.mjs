@@ -211,8 +211,8 @@ test("the Linux package config lets the workflow choose the architecture", () =>
     /-linux-\$\{arch\}\.\$\{ext\}$/,
     "the AppImage name carries its architecture",
   );
-  assert.equal(build.deb.artifactName, "Pai_${version}_${arch}.${ext}");
-  assert.equal(build.rpm.artifactName, "Pai-${version}-${arch}.${ext}");
+  assert.equal(build.deb.artifactName, "Xueer_${version}_${arch}.${ext}");
+  assert.equal(build.rpm.artifactName, "Xueer-${version}-${arch}.${ext}");
 });
 
 test("release matrix packages both native macOS architectures", () => {
@@ -230,12 +230,12 @@ test("release matrix packages both native macOS architectures", () => {
   );
   assert.equal(
     JSON.parse(desktopPackageSource).build.mac.artifactName,
-    "Pai-${version}-${arch}-mac.${ext}",
+    "Xueer-${version}-${arch}-mac.${ext}",
     "macOS ZIP names include the target architecture",
   );
   assert.equal(
     JSON.parse(desktopPackageSource).build.dmg.artifactName,
-    "Pai-${version}-${arch}.${ext}",
+    "Xueer-${version}-${arch}.${ext}",
     "macOS DMG names include the target architecture",
   );
   assert.match(
@@ -463,7 +463,7 @@ test("GitHub releases trigger the CNB mirror pipeline with a JSON payload", () =
   );
   assert.match(
     mirrorToCnbWorkflowSource,
-    /if: github\.repository == 'hublj\/nivalis'/,
+    /if: github\.repository == 'hublj\/xueer2'/,
   );
   assert.match(
     mirrorToCnbWorkflowSource,
@@ -475,7 +475,7 @@ test("GitHub releases trigger the CNB mirror pipeline with a JSON payload", () =
   );
   assert.match(
     mirrorToCnbWorkflowSource,
-    /https:\/\/api\.cnb\.cool\/hublj\/nivalis\/-\/build\/start/,
+    /https:\/\/api\.cnb\.cool\/hublj\/xueer2\/-\/build\/start/,
   );
   assert.match(mirrorToCnbWorkflowSource, /event: "api_trigger_mirror"/);
   assert.match(mirrorToCnbWorkflowSource, /env: \{ MIRROR_TAGS: \$tag \}/);

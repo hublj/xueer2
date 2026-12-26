@@ -36,19 +36,29 @@ test("desktop dev builds all workspace dependencies before Electron starts", asy
 test("packaging scripts rebuild workspace dependencies before bundling", async () => {
   const scripts = await readScripts();
   const rendererBuild = "electron-vite build";
+  const releaseSource = await readFile(new URL("../../../scripts/build-desktop-release.mjs", import.meta.url), "utf8");
 
-  for (const name of ["pack", "dist", "dist:mac", "dist:win", "dist:linux"]) {
-    const script = scripts[name] ?? "";
-
-    assert.ok(
-      script.includes(depsScript),
-      `${name} must rebuild workspace dependencies so packaging never consumes a stale dist/`,
-    );
-    assert.ok(
-      script.indexOf(depsScript) < script.indexOf(rendererBuild),
-      `${name} must rebuild workspace dependencies before ${rendererBuild}`,
+  assert.ok(
+    scripts.pack.includes(depsScript),
+    "pack must rebuild workspace dependencies so packaging never consumes a stale dist/",
+  );
+  assert.ok(
+    scripts.pack.indexOf(depsScript) < scripts.pack.indexOf(rendererBuild),
+    `pack must rebuild workspace dependencies before ${rendererBuild}`,
+  );
+  for (const name of ["dist", "dist:mac", "dist:win", "dist:linux"]) {
+    assert.match(
+      scripts[name] ?? "",
+      /^node \.\.\/\.\.\/scripts\/build-desktop-release\.mjs\b/,
+      `${name} delegates to the release driver`,
     );
   }
+  const buildJsAt = releaseSource.indexOf("[\"build:js\"]");
+  const bundleAt = releaseSource.indexOf("[\"-C\", \"packages/agent-runtime\", \"bundle\"]");
+  const electronViteAt = releaseSource.indexOf("[\"exec\", \"electron-vite\", \"build\"]");
+  assert.ok(buildJsAt >= 0 && bundleAt > buildJsAt && electronViteAt > bundleAt,
+    "the release driver builds workspace packages before bundling and launching electron-vite",
+  );
 });
 
 // tsc -p exits 0 without emitting when a tsbuildinfo claims the project is

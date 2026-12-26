@@ -878,13 +878,15 @@ test("the pi-ai OAuth catalog supplies wire identities, not model limits", async
   const { GITHUB_COPILOT_MODELS } = await import(
     "@earendil-works/pi-ai/providers/github-copilot.models"
   );
-  assert.equal(GITHUB_COPILOT_MODELS["claude-opus-5"]?.api, "anthropic-messages");
-  for (const modelId of ["gpt-5.6-sol", "gpt-5.6-luna", "grok-4.6"]) {
+  assert.equal(GITHUB_COPILOT_MODELS["claude-opus-5.5"]?.api, "anthropic-messages");
+  for (const modelId of ["gpt-5.6-sol", "gpt-5.6-luna"]) {
     const model = GITHUB_COPILOT_MODELS[modelId];
     assert.ok(model, `github-copilot catalog must include ${modelId}`);
     assert.equal(model.api, "openai-responses");
     assert.equal(model.provider, "github-copilot");
   }
+  assert.equal(GITHUB_COPILOT_MODELS["grok-4.7"]?.api, "openai-responses");
+  assert.equal(GITHUB_COPILOT_MODELS["grok-4.7"]?.provider, "github-copilot");
 
   const { ANTHROPIC_MODELS } = await import(
     "@earendil-works/pi-ai/providers/anthropic.models"

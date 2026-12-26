@@ -355,7 +355,7 @@ test("Windows/Linux explicit minimize paths use the native taskbar", () => {
     },
   ]);
   assert.match(iconScriptSource, /tray-icon-mac\.png/);
-  assert.match(iconScriptSource, /ImageChops\.multiply/);
+  assert.match(iconScriptSource, /def tray_mark_template\([\s\S]*?smoothstep\(TRAY_MARK_SOLID, TRAY_MARK_EDGE/);
 });
 
 test("Windows taskbar minimize keeps the taskbar entry", () => {
@@ -397,20 +397,33 @@ test("macOS activation resurfaces a tray-hidden window", () => {
   );
 });
 
-test("desktop packaging builds the native host before every local target", () => {
+test("desktop packaging builds the native host before every local target", async () => {
   assert.match(
     packageJson.scripts["build:host-release"],
     /cargo build --release .* -p host-core/,
   );
-  for (const name of ["pack", "dist", "dist:mac", "dist:win", "dist:linux"]) {
-    const script = packageJson.scripts[name];
-    assert.match(script, /pnpm run build:host-release/);
-    const packagingCommand = script.includes("build-desktop-release.mjs")
-      ? "build-desktop-release.mjs"
-      : "electron-builder";
-    assert.ok(
-      script.indexOf("pnpm run build:host-release") < script.indexOf(packagingCommand),
-      `${name} must build the native host before the packaging command`,
+  assert.match(packageJson.scripts.pack, /pnpm run build:host-release/);
+  assert.ok(
+    packageJson.scripts.pack.indexOf("pnpm run build:host-release") <
+      packageJson.scripts.pack.indexOf("electron-builder"),
+    "pack must build the native host before electron-builder",
+  );
+  const releaseSource = await readFile(
+    new URL("../../../scripts/build-desktop-release.mjs", import.meta.url),
+    "utf8",
+  );
+  const hostAt = releaseSource.indexOf('["build", "--release", "-p", "host-core", "--locked"]');
+  const rendererAt = releaseSource.indexOf('["exec", "electron-vite", "build"]');
+  const builderAt = releaseSource.indexOf('["exec", "electron-builder"');
+  assert.ok(
+    hostAt >= 0 && rendererAt > hostAt && builderAt > rendererAt,
+    "the release driver must build the native host before electron-vite and electron-builder",
+  );
+  for (const name of ["dist", "dist:mac", "dist:win", "dist:linux"]) {
+    assert.match(
+      packageJson.scripts[name] ?? "",
+      /build-desktop-release\.mjs/,
+      `${name} must delegate to the release driver`,
     );
   }
   assert.ok(

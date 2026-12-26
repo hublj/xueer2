@@ -30,6 +30,7 @@ const collaboration = load("../electron/main/services/session-collaboration.ts",
 });
 const { registerSessionIpc } = load("../electron/main/ipc/session-ipc.ts", {
   electron: { shell: {} },
+  "node:crypto": crypto,
   "node:fs": fs,
   "node:path": path,
   "@xueer/shared": shared,

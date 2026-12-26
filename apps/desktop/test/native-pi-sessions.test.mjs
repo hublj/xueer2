@@ -210,6 +210,7 @@ const { default: ts } = await import("typescript");
 const sharedForIpc = await import("@xueer/shared");
 const { readFileSync } = await import("node:fs");
 const nodePath = await import("node:path");
+const nodeCrypto = await import("node:crypto");
 
 /**
  * Load main-process TypeScript with injected CommonJS dependencies, matching
@@ -240,6 +241,7 @@ function forkHarness({ host, sidecar, activeTurns = new Map() }) {
   const { registerSessionIpc } = loadSessionIpc({
     electron: { shell: {} },
     "node:path": nodePath,
+    "node:crypto": nodeCrypto,
     "node:fs": { mkdirSync() {} },
     "@xueer/shared": sharedForIpc,
     "../importers": { convertSession() {}, scanAllSources() {}, scanModelConfigs() {} },

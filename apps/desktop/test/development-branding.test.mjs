@@ -52,7 +52,7 @@ test("Windows runtime registers the canonical native application identity", () =
 });
 
 test("Windows packages pin the 雪儿 executable and shortcut names", () => {
-  assert.equal(packageJson.build.win.executableName, "Pai");
+  assert.equal(packageJson.build.win.executableName, "Xueer");
   assert.equal(packageJson.build.nsis.shortcutName, "雪儿");
 });
 

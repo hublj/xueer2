@@ -4,6 +4,10 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
+const [composerFacade, composerDraft] = await Promise.all([
+  read("../src/components/Composer.tsx"),
+  read("../src/features/chat/composer/hooks/useComposerDraft.ts"),
+]);
 
 const [composer, composerStyles, english, chinese, builtinCommands] =
   await Promise.all([
@@ -16,7 +20,8 @@ const [composer, composerStyles, english, chinese, builtinCommands] =
 
 test("composer keeps placeholder guidance stable within a page and session", () => {
   assert.doesNotMatch(composer, /PLACEHOLDER_CAROUSEL_INTERVAL_MS/);
-  assert.doesNotMatch(composer, /window\.setInterval/);
+  assert.doesNotMatch(composerFacade, /setInterval/);
+  assert.doesNotMatch(composerDraft, /setInterval/);
   assert.doesNotMatch(composer, /placeholderPaused|placeholderFocusPauseReleasedRef/);
   assert.match(composer, /PLACEHOLDER_KEYS =/);
   assert.match(composer, /chat\.placeholderShortcut/);

@@ -34,6 +34,7 @@ test("packaging keeps native voice modules as runtime dependencies", () => {
   assert.deepEqual(Object.keys(packageJson.dependencies).sort(), [
     "@picovoice/pvrecorder-node",
     "electron-updater",
+    "msedge-tts",
     "transcribe-cpp",
   ]);
 

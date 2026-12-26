@@ -3,10 +3,11 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 const read = (rel) => readFile(new URL(rel, import.meta.url), "utf8");
 
-test("model settings expose image selection but no fixed chat default", async () => {
+test("model settings expose image selection alongside the chat default", async () => {
   const page = await read("../src/components/settings/ModelConfigPage.tsx");
   const list = await read("../src/components/settings/ServiceList.tsx");
-  assert.doesNotMatch(page, /"settings\.defaultModel"|changeDefaultModel|setDefaultModel|pickingDefault/);
+  assert.match(page, /<DefaultModelRow/);
+  assert.match(page, /t\("settings\.defaultModel"\)/);
   assert.doesNotMatch(list, /settings\.makeDefault|onMakeDefault|defaultProviderId/);
   assert.match(page, /<ImageGenerationModelRow/);
 });

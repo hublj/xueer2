@@ -129,7 +129,7 @@ test("a run with its own data directory keeps the current start behavior", () =>
   // installation, and have to stay launchable while one is running.
   assert.match(
     installationSource,
-    /const singleInstanceRequired = !process\.env\.XUEER_DATA_DIR;/,
+    /const singleInstanceRequired = !dataDirOverride;/,
   );
   assert.match(
     installationSource,
@@ -175,6 +175,6 @@ test("development installation applies its separate profile before requesting th
   const pathIndex = value.calls.findIndex(([kind, path]) => kind === "path" && path === "userData");
   const lockIndex = value.calls.findIndex(([kind]) => kind === "lock");
   assert.ok(pathIndex > 0 && pathIndex < lockIndex);
-  assert.equal(value.calls[pathIndex][2].endsWith("Xueer Dev"), true);
+  assert.equal(value.calls[pathIndex][2].endsWith("雪儿 Dev"), true);
   assert.equal(value.installation.defaultDataDir.endsWith(".xueer-dev"), true);
 });

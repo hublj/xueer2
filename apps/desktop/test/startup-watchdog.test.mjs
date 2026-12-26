@@ -155,7 +155,7 @@ test("the diagnostics report states what the renderer already knows", () => {
     downMessage: "HOST_UNAVAILABLE",
   });
 
-  assert.match(report, /^Xueer startup diagnostics\n/);
+  assert.match(report, /^雪儿 startup diagnostics\n/);
   assert.match(report, /phase: stalled/);
   assert.match(report, /waited: 181s/);
   assert.match(report, /platform: darwin/);
@@ -313,7 +313,7 @@ test("the recovery copy is catalog-backed in every mirrored locale", () => {
     }
   }
   assert.match(english, /stalledTitle: "Xueer couldn't finish starting"/);
-  assert.match(chinese, /stalledTitle: "Xueer 未能完成启动"/);
+  assert.match(chinese, /stalledTitle: "雪儿 未能完成启动"/);
   // User-facing copy: the local service is never called a host or a backend.
   const startupDomain = english.match(/\n  startup: \{[\s\S]*?\n  \},/)?.[0] ?? "";
   assert.ok(startupDomain.length > 0, "the English startup domain was not found");
