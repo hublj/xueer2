@@ -8,7 +8,7 @@
 
 **把项目、智能体、模型、插件和工作流，装进一个长期可用的本地桌面环境。**
 
-本地优先 · 模型自由 · 插件驱动 · Windows / macOS / Linux
+本地优先 · 模型自由 · 插件驱动 · Windows
 
 <br />
 
@@ -90,7 +90,7 @@
 
 ## 快速开始
 
-1. **下载安装**：到 [Releases](https://github.com/hublj/xueer2/releases) 下载对应平台安装包
+1. **下载安装**：到 [Releases](https://github.com/hublj/xueer2/releases) 下载 Windows 安装包
 2. **连接模型**：在设置里添加自己的模型服务商和密钥
 3. **打开项目**：选择本地项目文件夹
 4. **开始干活**：直接说要做什么
@@ -100,8 +100,6 @@
 | 平台 | 架构 | 格式 |
 | --- | --- | --- |
 | Windows | x64 | 安装包（Setup）/ 便携版（Portable）/ `.zip` |
-| macOS | Apple Silicon / Intel | `.dmg` / `.zip` |
-| Linux | x64 / ARM64 | `.AppImage` / `.deb` / `.rpm` |
 
 ---
 
