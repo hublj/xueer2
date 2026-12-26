@@ -4,7 +4,7 @@
 
 This Privacy Policy describes how Xueer handles information when you use
 the Xueer desktop application. Xueer is a local-first, open-source
-project maintained by contributors to [hublj/nivalis](https://github.com/hublj/nivalis).
+project maintained by contributors to [hublj/xueer](https://github.com/hublj/xueer).
 
 This policy describes the current application behavior. It is not legal advice;
 operators who distribute a modified build or offer an additional hosted service
@@ -214,7 +214,7 @@ delete personal information, contact the maintainers first. Because Xueer
 is local-first, the maintainers generally do not possess your local project,
 transcript, or credential data and may be unable to retrieve or delete it for
 you. You can contact the project through the
-[GitHub repository](https://github.com/hublj/nivalis); do not post personal
+[GitHub repository](https://github.com/hublj/xueer); do not post personal
 or confidential information in a public issue.
 
 ## 9. Children
@@ -231,6 +231,6 @@ will be communicated through the repository or release notes when practical.
 
 ## 11. Contact
 
-For privacy questions, use the [Xueer GitHub repository](https://github.com/hublj/nivalis).
+For privacy questions, use the [Xueer GitHub repository](https://github.com/hublj/xueer).
 For security vulnerabilities, follow the repository's security reporting
 instructions rather than disclosing sensitive details in a public issue.

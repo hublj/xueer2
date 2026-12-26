@@ -72,18 +72,13 @@ function createRelocatedUpdater(
   return platform === "win32" ? new RelocatedNsisUpdater(baseCachePath) : null;
 }
 
-export const RELEASES_URL = "https://github.com/hublj/nivalis/releases/latest";
+export const RELEASES_URL = "https://github.com/hublj/xueer/releases/latest";
 
 /**
- * 雪儿：本构建彻底关闭更新通道。
- *
- * 原因：原版 feed 指向上游仓库，一旦检查到"新版本"，
- * 下载安装后会把我们的魂（SYSTEM.md 加载逻辑）、品牌、界面文案全部覆盖回原版。
- * 所以自动检查与手动检查两个入口都在这里直接短路，不发任何网络请求、不下载、不安装。
- *
- * 想恢复更新：把 true 改回 false，并同时把 build.publish 指回我们自己的仓库。
+ * 雪儿：更新 feed 已指向我们自己的仓库（hublj/xueer）。
+ * 之前关闭通道是为了防止上游 feed 把系统提示词、品牌和界面文案覆盖回原版；
+ * 现在 build.publish 与 app-update.yml 都指向我们自己的仓库，恢复检查更新。
  */
-const UPDATES_DISABLED = true;
 
 const AUTO_CHECK_INITIAL_DELAY_MS = 15_000;
 const AUTO_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -606,8 +601,6 @@ export class AppUpdaterController {
 
   /** User- or schedule-triggered check. Resolves with the settled state. */
   async check(options: { manual?: boolean } = {}): Promise<UpdateState> {
-    // 雪儿：更新通道已关闭，手动点「检查更新」直接返回当前状态，不发请求、不下载。
-    if (UPDATES_DISABLED) return this.state;
     await this.ensureSettingsLoaded();
     if (this.state.mode === "disabled") {
       throw new Error("updates are disabled in development builds");
@@ -699,8 +692,6 @@ export class AppUpdaterController {
   }
 
   async openReleases(): Promise<void> {
-    // 雪儿：更新通道已关闭，不打开任何外部发布页。
-    if (UPDATES_DISABLED) return;
     const url = parseAllowedExternalUrl(RELEASES_URL);
     if (!url) throw new Error("DISALLOWED_EXTERNAL_URL");
     await shell.openExternal(url);
@@ -712,8 +703,6 @@ export class AppUpdaterController {
    * first window or pin the updater on `checking`.
    */
   startAutoCheck() {
-    // 雪儿：更新通道已关闭，不排任何后台定时器。
-    if (UPDATES_DISABLED) return;
     if (this.autoCheckStarted || this.state.mode === "disabled") return;
     this.autoCheckStarted = true;
     void this.ensureSettingsLoaded().then(() => {

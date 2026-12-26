@@ -27,7 +27,7 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const push = process.argv.includes("--push");
 
-const REPO = "hublj/nivalis";
+const REPO = "hublj/xueer";
 const PROXY = "https://gh-proxy.com";
 const CACHE = join(root, ".cache", "public-sync");
 
@@ -36,6 +36,7 @@ const WHITELIST = [
   "apps",
   "crates",
   "packages",
+  "vendor",
   "examples",
   "scripts",
   "tests",
@@ -56,6 +57,7 @@ const WHITELIST = [
   "BUILD.bat",
   "README.md",
   "README.zh-CN.md",
+  "CHANGELOG.md",
   "LICENSE",
   "NOTICE.md",
   "CONTRIBUTING.md",

@@ -1,4 +1,4 @@
 provider: github
 owner: hublj
-repo: nivalis
+repo: xueer
 updaterCacheDirName: '@xueerdesktop-updater'

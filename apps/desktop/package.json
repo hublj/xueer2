@@ -4,7 +4,7 @@
   "desktopName": "xueer.desktop",
   "private": true,
   "description": "雪儿 — local-first AI coding agent desktop client",
-  "homepage": "https://github.com/hublj/nivalis",
+  "homepage": "https://github.com/hublj/xueer",
   "author": {
     "name": "xueer"
   },
@@ -92,7 +92,7 @@
       {
         "provider": "github",
         "owner": "hublj",
-        "repo": "nivalis"
+        "repo": "xueer"
       }
     ],
     "extraMetadata": {

@@ -23,7 +23,7 @@ Xueer itself builds on `pi-mono` (https://github.com/badlogic/pi-mono).
 | | |
 |---|---|
 | Name | **Nivalis** |
-| Maintainer | hublj — https://github.com/hublj/nivalis |
+| Maintainer | hublj — https://github.com/hublj/xueer |
 | Modified since | 2026-11-22 |
 | Relationship | **Unofficial fork.** Not endorsed by, affiliated with, or supported by the upstream authors. |
 
