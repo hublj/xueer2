@@ -109,6 +109,17 @@ pub fn classify_with(raw: &str, allowed_schemes: &[&str]) -> Result<Destination,
         if !allowed_schemes.contains(&scheme.as_str()) {
             return Err(PushError::ProtocolNotAllowed);
         }
+        if scheme == "file" {
+            // A file URL names a path on this machine and has no host. It is
+            // accepted only when the caller explicitly widens the allowlist
+            // (tests use this to push into a local bare repository); the
+            // product allowlist never includes `file`.
+            return Ok(Destination {
+                scheme,
+                host: "localhost".to_string(),
+                display: raw.to_string(),
+            });
+        }
         let (host, display) = split_url(raw, &scheme)?;
         return Ok(Destination {
             scheme,
