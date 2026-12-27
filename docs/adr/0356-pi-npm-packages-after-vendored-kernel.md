@@ -59,6 +59,17 @@ touched. Installing is the explicit trust decision; there is no separate
 enable toggle. A changed set is a different runtime match, so existing
 sessions keep their runtime and new sessions load the package.
 
+Pi packages also carry skills (`pi.skills` / `skills/`) and prompt templates
+(`pi.prompts` / `prompts/`). `resolvePiPackageResources()` reads the same
+enabled user-scope package graph for both, confined to the agent directory
+like extension entries. Package skills join the session skill catalog and the
+`Skill` tool as `pi-package/<package name>/<skill name>` (a skill marked
+`disable-model-invocation` is hidden from the model catalog and only reachable
+through its explicit `/skill:` command). Package prompt templates join the
+composer `/` menu and slash expansion, with project and user templates winning
+a name clash. Bodies are read on demand; package themes and custom UI stay out
+of scope for now.
+
 ### 4. Entry points
 
 - Plugins page (installed tab): a `PiPackagesPanel` section above the Xueer
@@ -81,6 +92,9 @@ sessions keep their runtime and new sessions load the package.
 
 - Pi packages install, list and remove with Pi's own semantics, so Pi-format
   `pi.extensions` packages work without a second registry or manifest format.
+- Extension entries, skills, and prompt templates of an installed package all
+  load; a package that ships e.g. a `council` prompt and a `council-mode` skill
+  behaves like it does under the Pi CLI.
 - The user's Pi CLI (`~/.pi`) is untouched, and Xueer does not auto-import it.
 - Lifecycle scripts never run during install, and extension entries must stay
   inside Xueer's agent directory.

@@ -6,8 +6,10 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   installPiPackage,
   listPiPackages,
+  loadPiPackageSkill,
   removePiPackage,
   resolvePiPackageExtensions,
+  resolvePiPackageResources,
   setPiPackageEnabled,
   withNpmScriptsDisabled,
 } from "./pi-packages.js";
@@ -69,10 +71,25 @@ if (command === "install") {
         name,
         version: "1.2.3",
         description: "fake pi package",
-        pi: { extensions: [escaped ? "../../../escaped.js" : "index.js"] },
+        pi: {
+          extensions: [escaped ? "../../../escaped.js" : "index.js"],
+          ...(escaped ? {} : { skills: ["./skills"], prompts: ["./prompts"] }),
+        },
       }),
     );
     writeFileSync(join(dir, "index.js"), "export default function () {}\\n");
+    if (!escaped) {
+      mkdirSync(join(dir, "skills", "demo-skill"), { recursive: true });
+      writeFileSync(
+        join(dir, "skills", "demo-skill", "SKILL.md"),
+        "---\\nname: demo-skill\\ndescription: Demo skill from pi-demo\\n---\\n\\n# Demo\\n\\nFollow the demo.\\n",
+      );
+      mkdirSync(join(dir, "prompts"), { recursive: true });
+      writeFileSync(
+        join(dir, "prompts", "demo-prompt.md"),
+        "---\\ndescription: Demo prompt from pi-demo\\nargument-hint: \\\"<topic>\\\"\\n---\\n\\nDo the demo for $1.\\n",
+      );
+    }
     root.dependencies[name] = "^1.2.3";
   }
   writeFileSync(pkgPath, JSON.stringify(root, null, 2));
@@ -231,6 +248,65 @@ describe("pi packages", () => {
       "npm:pi-demo",
     ]);
     expect(await resolvePiPackageExtensions({ agentDir, npmCommand })).toHaveLength(1);
+  });
+
+  it("resolves skills and prompt templates carried by an installed package", async () => {
+    await installPiPackage("pi-demo", { agentDir, npmCommand });
+    const resources = await resolvePiPackageResources({ agentDir, npmCommand });
+    expect(resources.skills).toEqual([
+      {
+        id: "pi-package/pi-demo/demo-skill",
+        name: "demo-skill",
+        description: "Demo skill from pi-demo",
+        path: expect.stringContaining(
+          join("node_modules", "pi-demo", "skills", "demo-skill", "SKILL.md"),
+        ),
+        source: "npm:pi-demo",
+        disableModelInvocation: false,
+      },
+    ]);
+    expect(resources.prompts).toEqual([
+      {
+        name: "demo-prompt",
+        description: "Demo prompt from pi-demo",
+        content: "Do the demo for $1.",
+        argumentHint: "<topic>",
+        path: expect.stringContaining(join("node_modules", "pi-demo", "prompts", "demo-prompt.md")),
+        source: "npm:pi-demo",
+      },
+    ]);
+
+    const skill = await loadPiPackageSkill("pi-package/pi-demo/demo-skill", {
+      agentDir,
+      npmCommand,
+    });
+    expect(skill).toEqual({
+      id: "pi-package/pi-demo/demo-skill",
+      name: "demo-skill",
+      body: "# Demo\n\nFollow the demo.",
+      location: expect.stringContaining(join("node_modules", "pi-demo", "skills", "demo-skill", "SKILL.md")),
+    });
+    expect(await loadPiPackageSkill("pi-package/pi-demo/missing", { agentDir, npmCommand })).toBeUndefined();
+    expect(await loadPiPackageSkill("someone-else/skill", { agentDir, npmCommand })).toBeUndefined();
+  });
+
+  it("hides skills and prompts of a disabled package, and drops them on removal", async () => {
+    await installPiPackage("pi-demo", { agentDir, npmCommand });
+    await setPiPackageEnabled("npm:pi-demo", false, { agentDir, npmCommand });
+    expect(await resolvePiPackageResources({ agentDir, npmCommand })).toEqual({
+      skills: [],
+      prompts: [],
+    });
+    expect(await loadPiPackageSkill("pi-package/pi-demo/demo-skill", { agentDir, npmCommand }))
+      .toBeUndefined();
+
+    await setPiPackageEnabled("npm:pi-demo", true, { agentDir, npmCommand });
+    expect((await resolvePiPackageResources({ agentDir, npmCommand })).skills).toHaveLength(1);
+    await removePiPackage("pi-demo", { agentDir, npmCommand });
+    expect(await resolvePiPackageResources({ agentDir, npmCommand })).toEqual({
+      skills: [],
+      prompts: [],
+    });
   });
 
   it("fails before running npm for unsupported sources and leaves settings untouched", async () => {

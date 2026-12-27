@@ -23,6 +23,12 @@ export type ComposerIpcDependencies = {
   }>>;
   disabledBuiltinSkills?: () => Promise<string[]>;
   pluginActiveInProject: (pluginId: string, projectPath: string | null | undefined) => boolean;
+  /** Skills declared by installed Pi packages (pi.skills / skills/). */
+  loadPiPackageSkills?: () => Promise<Array<{
+    id: string;
+    name: string;
+    description?: string;
+  }>>;
   loadComposerTemplatesCached: (root: string | null) => Promise<Array<{
     name: string;
     description?: string;
@@ -51,6 +57,7 @@ export function createComposerCommandService({
   activeUserSkills,
   disabledBuiltinSkills = async () => [],
   pluginActiveInProject,
+  loadPiPackageSkills = async () => [],
   loadComposerTemplatesCached,
 }: Omit<ComposerIpcDependencies, "registrar" | "optionalWorkspaceRoot">): ComposerCommandService {
   const loadComposerSkillCommands = async (
@@ -71,13 +78,14 @@ export function createComposerCommandService({
         name: skill.name,
         description: skill.description,
       }));
+    const piPackageSkills = await loadPiPackageSkills().catch(() => []);
     const userSkills = (await activeUserSkills(root ?? undefined)).map((skill) => ({
       id: skill.id,
       name: skill.name,
       description: skill.description,
     }));
     const seen = new Set<string>();
-    return [...builtins, ...pluginSkills, ...userSkills].flatMap((skill) => {
+    return [...builtins, ...pluginSkills, ...piPackageSkills, ...userSkills].flatMap((skill) => {
       if (!skill.id || seen.has(skill.id)) return [];
       seen.add(skill.id);
       return [

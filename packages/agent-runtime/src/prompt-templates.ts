@@ -285,6 +285,20 @@ export async function loadComposerTemplates(
   };
 }
 
+/**
+ * Merge extra composer templates (for example prompt templates carried by
+ * installed Pi packages) after the workspace's own templates. The first
+ * template with a name wins, so project and user files still override a
+ * package prompt.
+ */
+export function mergeComposerTemplates(
+  base: readonly ComposerTemplate[],
+  extra: readonly ComposerTemplate[],
+): ComposerTemplate[] {
+  const seen = new Set(base.map((template) => template.name));
+  return [...base, ...extra.filter((template) => !seen.has(template.name))];
+}
+
 const PLACEHOLDER_RE = /\$\{(?:\d+|ARGUMENTS|@):-[^}]*\}|\$\{@:\d+(?::\d+)?\}|\$ARGUMENTS|\$@|\$\d+/;
 
 export type SlashExpansion = {

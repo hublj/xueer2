@@ -11,8 +11,8 @@ import { loadChangelogCatalog } from "./changelog-loader.js";
 describe("changelog catalog", () => {
   it("keeps only the current release line, newest first", () => {
     const versions = CHANGELOG["zh-CN"].map((entry) => entry.version);
-    expect(versions[0]).toBe("2.1.1");
-    expect(versions).toEqual(["2.1.1", "2.1.0"]);
+    expect(versions[0]).toBe("2.1.3");
+    expect(versions).toEqual(["2.1.3", "2.1.1", "2.1.0"]);
     for (const version of versions) expect(version).not.toMatch(/-/);
   });
 

@@ -6,6 +6,7 @@ import {
   composerTemplateDirs,
   expandSlashInvocation,
   loadComposerTemplates,
+  mergeComposerTemplates,
 } from "./prompt-templates.js";
 
 describe("expandSlashInvocation", () => {
@@ -147,5 +148,23 @@ describe("loadComposerTemplates", () => {
     expect(dirs.project).toBe(join("/tmp/ws", ".pi", "prompts"));
     expect(dirs.user.endsWith(join(".pi", "agent", "prompts"))).toBe(true);
     expect(composerTemplateDirs(null).project).toBeUndefined();
+  });
+});
+
+describe("mergeComposerTemplates", () => {
+  it("keeps workspace templates first and appends package prompts that do not clash", () => {
+    const base = [
+      { name: "review", description: "Local review", content: "local $1", source: "project" as const },
+    ];
+    const extra = [
+      { name: "review", description: "Package review", content: "package $1", source: "user" as const },
+      { name: "council", description: "Council", content: "Run council on $1", source: "user" as const },
+    ];
+    expect(mergeComposerTemplates(base, extra)).toEqual([
+      base[0],
+      extra[1],
+    ]);
+    expect(expandSlashInvocation("/council topic", mergeComposerTemplates(base, extra))?.expanded)
+      .toBe("Run council on topic");
   });
 });

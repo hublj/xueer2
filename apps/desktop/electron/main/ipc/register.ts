@@ -45,6 +45,7 @@ import { registerWindowIpc } from "./window-ipc";
 import { registerWorktreeIpc } from "./worktree-ipc";
 import { registerGitIpc } from "./git-ipc";
 import { createComposerTemplateLoader, registerWorkspaceIpc } from "./workspace-ipc";
+import { resolvePiPackageResources } from "@xueer/agent-runtime/pi-packages";
 import { registerComposerIpc } from "./composer-ipc";
 import { registerSpeechIpc } from "./speech-ipc";
 import { registerTtsIpc } from "./tts-ipc";
@@ -379,6 +380,8 @@ export function registerIpcHandlers(dependencies: RegisterIpcDependencies) {
     activeUserSkills,
     disabledBuiltinSkills: runtimeDisabledBuiltinSkills,
     pluginActiveInProject,
+    loadPiPackageSkills: async () =>
+      (await resolvePiPackageResources().catch(() => ({ skills: [], prompts: [] }))).skills,
     loadComposerTemplatesCached,
   });
   registerWindowIpc({

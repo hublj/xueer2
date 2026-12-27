@@ -8,6 +8,10 @@ import {
   sidecarCrashErrorCode,
 } from "@xueer/agent-runtime";
 import {
+  loadPiPackageSkill,
+  resolvePiPackageResources,
+} from "@xueer/agent-runtime/pi-packages";
+import {
   assertBuiltinSkillEnabled,
   loadBuiltinSkillBody,
 } from "../builtin-skills";
@@ -680,6 +684,7 @@ export function createSidecarRuntime({
       const skill: LoadedSkillDocument =
         loadBuiltinSkillBody(id) ??
         (await loadUserSkillBody(id, projectPath)) ??
+        (await loadPiPackageSkill(id, projectPath ? { cwd: projectPath } : {}).catch(() => undefined)) ??
         plugins.loadSkillBody(id);
       return {
         ok: true,
@@ -693,7 +698,12 @@ export function createSidecarRuntime({
         .getSkills()
         .filter((skill) => pluginActiveInProject(skill.pluginId, projectPath))
         .map((skill) => skill.id);
-      const available = [...userIds, ...pluginIds].join(", ");
+      const piPackageIds = (
+        await resolvePiPackageResources(
+          projectPath ? { cwd: projectPath } : {},
+        ).catch(() => ({ skills: [], prompts: [] }))
+      ).skills.map((skill) => skill.id);
+      const available = [...userIds, ...pluginIds, ...piPackageIds].join(", ");
       return {
         ok: false,
         isError: true,

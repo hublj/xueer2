@@ -11,7 +11,10 @@ import {
   type UserSubagentDocument,
   visionFromModelConfig,
 } from "@xueer/agent-runtime";
-import { resolvePiPackageExtensions } from "@xueer/agent-runtime/pi-packages";
+import {
+  resolvePiPackageExtensions,
+  resolvePiPackageResources,
+} from "@xueer/agent-runtime/pi-packages";
 import {
   syncPiChildModels,
   type RuntimeProviderConfig,
@@ -567,6 +570,18 @@ export function createSessionLaunchRuntime({
       await disabledBuiltinSkills(),
       settings.inlineVisualizations === true,
     );
+    // Skills installed Pi packages carry (pi.skills / skills/) belong in the
+    // same catalog as plugin and user skills; their bodies load through the
+    // Skill tool. A skill marked disable-model-invocation stays out of the
+    // model's catalog and is only reachable through its explicit /skill: entry.
+    const piPackageSkills = (
+      await resolvePiPackageResources({ cwd: projectPath ?? dataDir }).catch((error: unknown) => {
+        logger.app("plugin", "warn", "pi package skills failed to resolve", {
+          data: String(error),
+        });
+        return { skills: [], prompts: [] };
+      })
+    ).skills.filter((skill) => !skill.disableModelInvocation);
     const pluginSkills = [
       ...builtinSkills({
         workspacePath: projectPath,
@@ -582,6 +597,11 @@ export function createSessionLaunchRuntime({
           name: skill.name,
           description: skill.description,
         })),
+      ...piPackageSkills.map((skill) => ({
+        id: skill.id,
+        name: skill.name,
+        description: skill.description,
+      })),
       ...userSkills.map((skill) => ({
         id: skill.id,
         name: skill.name,

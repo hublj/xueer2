@@ -20,6 +20,9 @@ import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 
 import {
   DefaultPackageManager,
   SettingsManager,
+  loadSkills,
+  parseFrontmatter,
+  stripFrontmatter,
   type PackageSource,
 } from "@earendil-works/pi-coding-agent";
 import {
@@ -274,6 +277,161 @@ export async function resolvePiPackageExtensions(
     }
   }
   return specs;
+}
+
+/** One skill document carried by an installed Pi package (pi.skills / skills/). */
+export type PiPackageSkill = {
+  /** Xueer skill id: `pi-package/<package name>/<skill name>`. */
+  id: string;
+  /** Skill name parsed from frontmatter by Pi's own skill loader. */
+  name: string;
+  description: string;
+  /** Absolute path of the markdown document inside the agent directory. */
+  path: string;
+  /** Package source string from settings.json, e.g. `npm:pi-subagents@0.91.0`. */
+  source: string;
+  /** Pi's `disable-model-invocation`: explicit `/skill:` use only, hidden from the catalog. */
+  disableModelInvocation: boolean;
+};
+
+/** One prompt template carried by an installed Pi package (pi.prompts / prompts/). */
+export type PiPackagePrompt = {
+  name: string;
+  description: string;
+  content: string;
+  argumentHint?: string;
+  path: string;
+  source: string;
+};
+
+export type PiPackageResources = {
+  skills: PiPackageSkill[];
+  prompts: PiPackagePrompt[];
+};
+
+function piPackageSkillId(source: string, skillName: string): string {
+  return `pi-package/${packageNameFromSource(source)}/${skillName}`;
+}
+
+function templateDescription(frontmatter: Record<string, unknown>, body: string): string {
+  if (typeof frontmatter.description === "string" && frontmatter.description.trim()) {
+    return frontmatter.description;
+  }
+  const firstLine = body.split("\n").find((line) => line.trim());
+  if (!firstLine) return "";
+  return firstLine.length > 60 ? `${firstLine.slice(0, 60)}...` : firstLine;
+}
+
+/**
+ * Skills and prompt templates installed Pi packages bring besides their
+ * extension entry files. Pi's `DefaultPackageManager.resolve()` already knows
+ * every resource a package declares (`pi.skills`, `pi.prompts`, default
+ * folders); Xueer only used to read `extensions` from it. Paths are confined
+ * to the agent directory exactly like extension entries, and only user-scope
+ * packages count (ADR 0356).
+ */
+export async function resolvePiPackageResources(
+  options: PiPackagesOptions = {},
+): Promise<PiPackageResources> {
+  const { manager, agentDir } = createPiManager(options);
+  if (!existsSync(join(agentDir, "settings.json"))) return { skills: [], prompts: [] };
+  const resolved = await manager.resolve(async () => "skip");
+  const root = safeRealpath(agentDir);
+  const inside = (path: string): string | undefined => {
+    const real = safeRealpath(path);
+    return isInsideDir(root, real) ? real : undefined;
+  };
+
+  const skillSourceByPath = new Map<string, string>();
+  for (const resource of resolved.skills) {
+    if (!resource.enabled) continue;
+    if (resource.metadata.origin !== "package" || resource.metadata.scope !== "user") continue;
+    const path = inside(resource.path);
+    if (path) skillSourceByPath.set(path, resource.metadata.source);
+  }
+  const skills: PiPackageSkill[] = [];
+  if (skillSourceByPath.size > 0) {
+    const loaded = loadSkills({
+      cwd: agentDir,
+      agentDir,
+      skillPaths: [...skillSourceByPath.keys()],
+      includeDefaults: false,
+    });
+    for (const skill of loaded.skills) {
+      const path = safeRealpath(skill.filePath);
+      const source = skillSourceByPath.get(path);
+      if (!source) continue;
+      skills.push({
+        id: piPackageSkillId(source, skill.name),
+        name: skill.name,
+        description: skill.description ?? "",
+        path,
+        source,
+        disableModelInvocation: skill.disableModelInvocation === true,
+      });
+    }
+  }
+
+  const prompts: PiPackagePrompt[] = [];
+  const seenPromptNames = new Set<string>();
+  for (const resource of resolved.prompts) {
+    if (!resource.enabled) continue;
+    if (resource.metadata.origin !== "package" || resource.metadata.scope !== "user") continue;
+    const path = inside(resource.path);
+    if (!path || !path.toLowerCase().endsWith(".md")) continue;
+    const name = basename(path, extname(path));
+    if (seenPromptNames.has(name)) continue;
+    let raw: string;
+    try {
+      raw = readFileSync(path, "utf8");
+    } catch {
+      continue;
+    }
+    let parsed: { frontmatter: Record<string, unknown>; body: string };
+    try {
+      parsed = parseFrontmatter<Record<string, unknown>>(raw);
+    } catch {
+      continue;
+    }
+    const content = parsed.body.trim();
+    if (!content) continue;
+    seenPromptNames.add(name);
+    const argumentHint = parsed.frontmatter["argument-hint"];
+    prompts.push({
+      name,
+      description: templateDescription(parsed.frontmatter, content),
+      content,
+      ...(typeof argumentHint === "string" && argumentHint ? { argumentHint } : {}),
+      path,
+      source: resource.metadata.source,
+    });
+  }
+
+  return { skills, prompts };
+}
+
+/**
+ * Read one package skill document on demand for the `Skill` tool. Returns
+ * undefined when the id is not an installed Pi package skill, so callers can
+ * keep their existing lookup order unchanged.
+ */
+export async function loadPiPackageSkill(
+  id: string,
+  options: PiPackagesOptions = {},
+): Promise<{ id: string; name: string; body: string; location: string } | undefined> {
+  if (!id.startsWith("pi-package/")) return undefined;
+  const { skills } = await resolvePiPackageResources(options);
+  const skill = skills.find((item) => item.id === id);
+  if (!skill) return undefined;
+  let raw: string;
+  try {
+    raw = readFileSync(skill.path, "utf8");
+  } catch {
+    return undefined;
+  }
+  const body = stripFrontmatter(raw).trim();
+  if (!body) return undefined;
+  return { id: skill.id, name: skill.name, body, location: skill.path };
 }
 
 let mutationQueue: Promise<unknown> = Promise.resolve();

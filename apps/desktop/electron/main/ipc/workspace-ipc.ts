@@ -20,8 +20,13 @@ import {
 } from "@xueer/shared";
 import {
   loadComposerTemplates,
+  mergeComposerTemplates,
   type ComposerTemplate,
 } from "@xueer/agent-runtime";
+import {
+  resolvePiPackageResources,
+  type PiPackagePrompt,
+} from "@xueer/agent-runtime/pi-packages";
 import { remoteWorkspaceForFiles, sessionForFiles } from "../remote/workspace-file-scope";
 import { getActiveRemoteHostsBoot } from "../bootstrap/remote-hosts";
 import { cloneGitRepository } from "../git-clone";
@@ -68,7 +73,13 @@ type WorkspaceRecord = { path: string; name: string };
 
 export function createComposerTemplateLoader(
   logger: Pick<Logger, "app">,
+  deps: {
+    /** Test seam; production resolves prompt templates from installed Pi packages. */
+    loadPiPackagePrompts?: () => Promise<PiPackagePrompt[]>;
+  } = {},
 ): (root: string | null) => Promise<ComposerTemplate[]> {
+  const loadPiPrompts = deps.loadPiPackagePrompts ??
+    (async () => (await resolvePiPackageResources()).prompts);
   let cache: { key: string; at: number; templates: ComposerTemplate[] } | null = null;
   return async (root) => {
     const key = root ?? "";
@@ -76,10 +87,28 @@ export function createComposerTemplateLoader(
     if (cache && cache.key === key && now - cache.at < 5000) {
       return cache.templates;
     }
-    const { templates, diagnostics } = await loadComposerTemplates(root);
+    const { templates: base, diagnostics } = await loadComposerTemplates(root);
     for (const diagnostic of diagnostics) {
       logger.app("diagnostics", "warn", "composer template diagnostic", { data: diagnostic });
     }
+    // Installed Pi packages ship slash-command prompts too (pi.prompts /
+    // prompts/); project and user templates win a name clash so a local copy
+    // can still override the package.
+    let piTemplates: ComposerTemplate[] = [];
+    try {
+      piTemplates = (await loadPiPrompts()).map((prompt) => ({
+        name: prompt.name,
+        description: prompt.description,
+        content: prompt.content,
+        source: "user" as const,
+        ...(prompt.argumentHint ? { argumentHint: prompt.argumentHint } : {}),
+      }));
+    } catch (error) {
+      logger.app("diagnostics", "warn", "pi package prompt templates failed to resolve", {
+        data: String(error),
+      });
+    }
+    const templates = mergeComposerTemplates(base, piTemplates);
     cache = { key, at: now, templates };
     return templates;
   };
