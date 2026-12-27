@@ -7,6 +7,13 @@ import type { ChangelogEntry } from "./changelog.js";
  */
 export const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.1.5",
+    date: "2026-12-27",
+    highlights: [
+      "【新功能·两个插件市场都说清楚】雪儿现在明确知道自己的插件分两个互不相干的市场：雪儿内置插件市场（插件页 → 插件市场）和 Pi 插件市场（插件页 → Pi 插件（npm），比如 pi-subagents、pi-web-access）。你说“装插件”没指明哪个时，它会先告诉你这两个市场都在，再问你要装哪一种；不会再把 Pi 的 npm 包往内置市场里带，也不会把雪儿插件当成 Pi 插件装。",
+    ],
+  },
+  {
     version: "2.1.4",
     date: "2026-12-27",
     highlights: [

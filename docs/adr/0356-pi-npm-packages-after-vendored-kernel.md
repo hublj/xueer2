@@ -86,7 +86,11 @@ of scope for now.
   `PiPluginList` is low risk and auto-allowed; install/remove are high risk
   and follow the normal approval flow. A successful install or remove emits
   `pluginChanged` with reason `piPackages`, so an open Pi plugins panel
-  refreshes without being reopened.
+  refreshes without being reopened. When these three tools are exposed, the
+  runtime's operation prompt includes `PLUGIN_MARKETS_GUIDANCE` so the model
+  knows Xueer's built-in plugin market and the Pi npm plugin market are two
+  independent markets and routes plugin requests to the right one (and asks
+  the user which market they mean when unspecified).
 
 ## Consequences
 

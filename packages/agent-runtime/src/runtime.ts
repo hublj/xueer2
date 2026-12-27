@@ -30,7 +30,7 @@ import { imageGenerationDescription, imageGenerationParameters } from "./image-g
 import { todoWriteDescription, todoWriteParameters } from "./todo-tool.js";
 import { createJevClassifierTool } from "./jev-classifier-tool.js";
 import { scheduledToolParameters, scheduledToolDescriptions } from "./scheduled-tools.js";
-import { piPluginToolParameters, piPluginToolDescriptions } from "./pi-plugin-tools.js";
+import { PLUGIN_MARKETS_GUIDANCE, piPluginToolParameters, piPluginToolDescriptions } from "./pi-plugin-tools.js";
 import { withPiFileOpToolNames } from "./pi-file-ops.js";
 import { remoteMutationIdentity } from "./remote-workspace.js";
 import { randomUUID } from "node:crypto";
@@ -2340,6 +2340,10 @@ Do not invent objections or turn speculative risks into blockers. Stop when the 
       ...(this.workspaceRoot ? [isolatedWorkspaceGuidance()] : []),
       // Runtime self-knowledge: answer app/kernel version questions truthfully.
       `Runtime versions: Xueer app ${APP_VERSION}; bundled Pi kernel ${PI_KERNEL_VERSION}; host protocol ${PROTOCOL_VERSION}. When the user asks which version or kernel you run on, report these values as declared runtime facts.`,
+      // Plugin market routing: only when Pi npm plugin tools are exposed in this mode (ADR 0356).
+      ...(this.toolCatalog.has("PiPluginList") && this.toolCatalog.has("PiPluginInstall") && this.toolCatalog.has("PiPluginRemove")
+        ? [PLUGIN_MARKETS_GUIDANCE]
+        : []),
     ];
     // 雪儿：回到底层引擎 pi-ai 的原生行为——SYSTEM.md 文件整段替换 preamble，
     // 不再阉割成"只占第一段"。英文操作规则挪到 operations section 独立成段，

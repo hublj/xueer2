@@ -1578,6 +1578,19 @@ describe("custom system prompt files (issue #542)", () => {
     await runtime.dispose();
   });
 
+  it("declares both plugin markets so the model routes plugin requests correctly", async () => {
+    const runtime = createRuntime({ customSystemPrompt: { replace: persona } });
+    const prompt = promptOf(runtime);
+
+    expect(prompt).toContain("two separate plugin markets");
+    expect(prompt).toContain("Plugins page -> 插件市场");
+    expect(prompt).toContain("Plugins page -> Pi 插件（npm）");
+    expect(prompt).toContain("PiPluginList, PiPluginInstall, and PiPluginRemove");
+    expect(prompt).toContain("ask which one they mean");
+
+    await runtime.dispose();
+  });
+
   it("retires the runtime when custom prompt content changes", async () => {
     const runtime = createRuntime({
       customSystemPrompt: { append: appendix },
