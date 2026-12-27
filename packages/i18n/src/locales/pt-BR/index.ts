@@ -2704,6 +2704,7 @@ kernelHealth: {
     closeAllTabs: "Fechar todas as abas",
     tabs: {
       review: "Revisar",
+      gallery: "Galeria",
       browser: "Navegador",
       file: "Arquivos",
       plugin: "Visualização de plugin",
@@ -2711,6 +2712,12 @@ kernelHealth: {
     },
     pluginView: {
       failed: "Não foi possível carregar esta visualização. Recarregue o plugin e tente novamente."
+    },
+    gallery: {
+      title: "Imagens geradas",
+      count: "{{count}} imagens",
+      wheelHint: "Role para trocar de imagem",
+      empty: "As imagens geradas nesta conversa aparecerão aqui.",
     },
     empty: {
     },

@@ -2732,6 +2732,7 @@ sklm: {
     closeAllTabs: "關閉所有標籤頁",
     tabs: {
       review: "審閱",
+      gallery: "圖片",
       browser: "瀏覽器",
       file: "檔案",
       plugin: "外掛檢視",
@@ -2739,6 +2740,12 @@ sklm: {
     },
     pluginView: {
       failed: "無法載入該檢視。請重新載入外掛後重試。",
+    },
+    gallery: {
+      title: "生成的圖片",
+      count: "{{count}} 張圖片",
+      wheelHint: "滾動滑鼠切換圖片",
+      empty: "目前對話生成的圖片會顯示在這裡。",
     },
     empty: {
     },

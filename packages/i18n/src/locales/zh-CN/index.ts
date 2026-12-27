@@ -2732,6 +2732,7 @@ sklm: {
     closeAllTabs: "关闭所有标签页",
     tabs: {
       review: "审阅",
+      gallery: "图片",
       browser: "浏览器",
       file: "文件",
       plugin: "插件视图",
@@ -2739,6 +2740,12 @@ sklm: {
     },
     pluginView: {
       failed: "无法加载该视图。请重新加载插件后重试。",
+    },
+    gallery: {
+      title: "生成的图片",
+      count: "{{count}} 张图片",
+      wheelHint: "滚动鼠标切换图片",
+      empty: "当前对话生成的图片会显示在这里。",
     },
     empty: {
     },

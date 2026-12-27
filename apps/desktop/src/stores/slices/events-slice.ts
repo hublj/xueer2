@@ -41,6 +41,8 @@ import {
   mergePlanCheckpoint,
 } from "../../lib/plan-mode-state";
 import { formatToolValue } from "../../lib/tool-display";
+import { generatedImagesFromResult } from "../../lib/generated-image-payload";
+import { toolWorkPanelTab } from "../../lib/work-panel-tabs";
 import { withTranscriptTurnId } from "../../lib/transcript-turn-id";
 import type { AppState } from "../app-state";
 import { modeAfterPlanningUpdate, visiblePlanningState } from "../helpers/planning-projection";
@@ -629,7 +631,8 @@ export function createEventsSlice({
             return { messages: registerSessionMessageReplacements(state.messages, messages, indices) };
           });
           break;
-        case "tool_end":
+        case "tool_end": {
+          const completedToolName = runtime.getToolStart(event.toolCallId)?.toolName;
           set((state) => {
             const toolStart = runtime.getToolStart(event.toolCallId);
             runtime.removeToolStart(event.toolCallId);
@@ -680,7 +683,18 @@ export function createEventsSlice({
                 : [...state.messages, completed],
             };
           });
+          // A finished image opens the side panel on the gallery tab, and the
+          // tab itself lists every image the conversation generated.
+          if (
+            completedToolName === "GenerateImages" &&
+            !event.isError &&
+            generatedImagesFromResult(event.result).length > 0 &&
+            get().activeSessionId === envelope.sessionId
+          ) {
+            get().openWorkPanelTab(toolWorkPanelTab("gallery"));
+          }
           break;
+        }
         case "tool_permission_request":
           set((state) => ({
             pendingPermissions: enqueuePermission(state.pendingPermissions, {

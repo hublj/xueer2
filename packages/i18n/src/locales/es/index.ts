@@ -2737,6 +2737,7 @@ sklm: {
     "closeAllTabs": "Cerrar todas las pestañas",
     "tabs": {
       "review": "Revisar",
+      "gallery": "Galería",
       "browser": "Navegador",
       "file": "Archivos",
       "plugin": "Vista de complemento",
@@ -2744,6 +2745,12 @@ sklm: {
     },
     "pluginView": {
       "failed": "Esta vista no se pudo cargar. Vuelva a cargar el complemento e inténtelo de nuevo."
+    },
+    "gallery": {
+      "title": "Imágenes generadas",
+      "count": "{{count}} imágenes",
+      "wheelHint": "Desplaza para cambiar de imagen",
+      "empty": "Las imágenes generadas en esta conversación aparecerán aquí."
     },
     "empty": {
     },

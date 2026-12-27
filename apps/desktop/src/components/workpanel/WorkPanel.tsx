@@ -44,12 +44,14 @@ import {
   IconClose,
   IconDiff,
   IconFileText,
+  IconImage,
   IconPanelMaximize,
   IconPanelRestore,
   IconPlug,
   IconPlus,
 } from "../icons";
 import { ReviewTab } from "./ReviewTab";
+import { GalleryTab } from "./GalleryTab";
 import { FilesTab } from "./FilesTab";
 import { PluginViewTab } from "./PluginViewTab";
 import { SubagentTranscriptTab } from "./SubagentTranscriptTab";
@@ -67,6 +69,7 @@ import {
 const TAB_ICONS = {
   new: IconPlus,
   review: IconDiff,
+  gallery: IconImage,
   file: IconFileText,
   plugin: IconPlug,
   subagent: IconBot,
@@ -141,6 +144,12 @@ function workPanelTools(
       tab: toolWorkPanelTab("review"),
       label: t("panel.tabs.review"),
       icon: IconDiff,
+    },
+    {
+      id: "gallery",
+      tab: toolWorkPanelTab("gallery"),
+      label: t("panel.tabs.gallery"),
+      icon: IconImage,
     },
     ...pluginViews.map((view) => {
       const Icon = pluginViewIcon(view.icon);
@@ -1107,6 +1116,16 @@ function LocalWorkPanel({
               aria-labelledby={`work-panel-tab-${activeTab.id}`}
             >
               <ReviewTab />
+            </div>
+          )}
+          {activeTab?.kind === "gallery" && (
+            <div
+              id={`work-panel-surface-${activeTab.id}`}
+              className="work-panel-tabpane"
+              role="tabpanel"
+              aria-labelledby={`work-panel-tab-${activeTab.id}`}
+            >
+              <GalleryTab />
             </div>
           )}
           {activeTab?.kind === "file" && (

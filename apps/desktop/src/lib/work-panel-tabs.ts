@@ -1,6 +1,7 @@
 ﻿export type WorkPanelTabKind =
   | "new"
   | "review"
+  | "gallery"
   | "file"
   | "plugin"
   | "subagent";
@@ -259,8 +260,8 @@ export function isKnownWorkPanelTab(tab: WorkPanelTab): boolean {
   return (
     Boolean(tab) &&
     (tab.kind === "new" || tab.kind === "review" ||
-      tab.kind === "file" || tab.kind === "plugin" ||
-      tab.kind === "subagent")
+      tab.kind === "gallery" || tab.kind === "file" ||
+      tab.kind === "plugin" || tab.kind === "subagent")
   );
 }
 

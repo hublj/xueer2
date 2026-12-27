@@ -2737,6 +2737,7 @@ sklm: {
     "closeAllTabs": "Alle Tabs schließen",
     "tabs": {
       "review": "Überprüfen",
+      "gallery": "Galerie",
       "browser": "Browser",
       "file": "Dateien",
       "plugin": "Plugin-Ansicht",
@@ -2744,6 +2745,12 @@ sklm: {
     },
     "pluginView": {
       "failed": "Diese Ansicht konnte nicht geladen werden. Laden Sie das Plugin neu und versuchen Sie es erneut."
+    },
+    "gallery": {
+      "title": "Generierte Bilder",
+      "count": "{{count}} Bilder",
+      "wheelHint": "Mit dem Mausrad zwischen Bildern wechseln",
+      "empty": "In dieser Unterhaltung generierte Bilder erscheinen hier."
     },
     "empty": {
     },

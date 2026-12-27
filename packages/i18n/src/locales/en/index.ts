@@ -2764,6 +2764,7 @@ sklm: {
     closeAllTabs: "Close all tabs",
     tabs: {
       review: "Review",
+      gallery: "Gallery",
       browser: "Browser",
       file: "Files",
       plugin: "Plugin view",
@@ -2771,6 +2772,12 @@ sklm: {
     },
     pluginView: {
       failed: "This view could not be loaded. Reload the plugin and try again.",
+    },
+    gallery: {
+      title: "Generated images",
+      count: "{{count}} images",
+      wheelHint: "Scroll to switch images",
+      empty: "Images generated in this conversation will appear here.",
     },
     empty: {
     },

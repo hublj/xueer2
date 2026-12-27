@@ -40,6 +40,16 @@ test("work panel tabs open on demand and deduplicate by resource", () => {
   assert.equal(reopened.activeTabId, "review");
 });
 
+test("the gallery is a known singleton work-panel tab", () => {
+  const gallery = toolWorkPanelTab("gallery");
+  assert.equal(gallery.id, "gallery");
+  assert.equal(isKnownWorkPanelTab(gallery), true);
+  const opened = openWorkPanelTabState({ tabs: [], activeTabId: null }, gallery);
+  assert.equal(opened.activeTabId, "gallery");
+  const reopened = openWorkPanelTabState(opened, toolWorkPanelTab("gallery"));
+  assert.equal(reopened.tabs.length, 1);
+});
+
 test("new tabs are unique launcher pages and replace themselves with a tool", () => {
   const first = newWorkPanelTab();
   const second = newWorkPanelTab();

@@ -2754,6 +2754,7 @@ sklm: {
     closeAllTabs: "모든 탭 닫기",
     tabs: {
       review: "검토",
+      gallery: "갤러리",
       browser: "브라우저",
       file: "파일",
       plugin: "플러그인 화면",
@@ -2761,6 +2762,12 @@ sklm: {
     },
     pluginView: {
       failed: "이 화면을 불러올 수 없습니다. 플러그인을 새로 고친 후 다시 시도하세요.",
+    },
+    gallery: {
+      title: "생성된 이미지",
+      count: "이미지 {{count}}장",
+      wheelHint: "스크롤하여 이미지 전환",
+      empty: "이 대화에서 생성된 이미지가 여기에 표시됩니다.",
     },
     empty: {
     },

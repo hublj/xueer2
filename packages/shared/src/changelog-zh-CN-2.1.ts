@@ -7,6 +7,13 @@ import type { ChangelogEntry } from "./changelog.js";
  */
 export const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.1.6",
+    date: "2026-12-27",
+    highlights: [
+      "【新功能·图片画廊】侧边栏新增“图片”面板，集中展示当前对话生成的全部图片；生图成功后侧边栏会自动打开并切到这个面板。一次只显示一张最新图片，鼠标滚轮往上滚看上一张、往下滚看下一张，点击大图可放大查看。",
+    ],
+  },
+  {
     version: "2.1.5",
     date: "2026-12-27",
     highlights: [
