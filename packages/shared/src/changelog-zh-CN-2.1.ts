@@ -7,6 +7,13 @@ import type { ChangelogEntry } from "./changelog.js";
  */
 export const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.1.7",
+    date: "2026-12-27",
+    highlights: [
+      "【修复·覆盖安装】修复雪儿安装在非系统盘（如 D 盘）时，覆盖安装会反复提示“手动关闭雪儿”且无法完成升级的问题；升级临时目录改为与安装目录同盘，避免跨盘移动旧文件失败。",
+    ],
+  },
+  {
     version: "2.1.6",
     date: "2026-12-27",
     highlights: [
