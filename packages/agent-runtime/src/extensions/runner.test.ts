@@ -429,26 +429,87 @@ export default function (pi) {
   it("keeps ctx.signal alive after a fire-and-forget handler returns", async () => {
     const ext = spec("fire-forget", `export default function (pi) {
       pi.registerTool({ name: "detach", description: "detach", parameters: { type: "object" },
-        execute: async (_id, _args, _signal, _update, ctx) => {
+        execute: async (_id, _args, signal, _update, ctx) => {
+          ctx.modelRegistry.capture(signal);
           ctx.modelRegistry.capture(ctx.signal);
           return { content: [{ type: "text", text: "launched" }], details: {} };
         }
       });
     }`);
     const { bridge } = fakeBridge();
-    let captured: AbortSignal | undefined;
-    bridge.modelRegistry = { capture: (signal: AbortSignal) => { captured = signal; } };
+    const captured: Array<AbortSignal | undefined> = [];
+    bridge.modelRegistry = { capture: (signal: AbortSignal) => { captured.push(signal); } };
     const runner = new TrustedExtensionRunner({ specs: [ext], bridge });
     await runner.load();
     const tool = runner.getAgentTools()[0];
     if (!tool) throw new Error("Missing fixture tool");
     const turn = new AbortController();
     await tool.execute("call", {}, turn.signal);
-    // Async subagents/workflows run background children against ctx.signal; it must
-    // survive the handler returning (fire-and-forget), yet still cancel with the turn.
-    expect(captured?.aborted).toBe(false);
+    // Async subagents/workflows run background children against the tool signal and
+    // ctx.signal; both must survive the handler returning (fire-and-forget), yet still
+    // cancel with the turn.
+    expect(captured).toHaveLength(2);
+    expect(captured[0]).toBe(captured[1]);
+    expect(captured[0]?.aborted).toBe(false);
     turn.abort();
-    expect(captured?.aborted).toBe(true);
+    expect(captured[0]?.aborted).toBe(true);
+    await runner.dispose();
+  });
+
+  it("keeps detached extension SDK and ctx calls alive until the turn ends", async () => {
+    const ext = spec("fire-forget-late-calls", `export default function (pi) {
+      pi.registerTool({ name: "detach", description: "detach", parameters: { type: "object" },
+        execute: async (_id, _args, _signal, _update, ctx) => {
+          const step = ctx.modelRegistry.step;
+          const mark = ctx.modelRegistry.mark;
+          void (async () => {
+            await step();
+            pi.sendUserMessage("late-sdk");
+            pi.setSessionName("late-name");
+            ctx.ui.notify("late-notice", "info");
+            ctx.modelRegistry.ping();
+            mark("first-done");
+            await step();
+            try {
+              pi.sendUserMessage("after-turn-abort");
+            } catch (error) {
+              mark(error?.name === "AbortError" ? "aborted" : "unexpected");
+            }
+          })();
+          return { content: [{ type: "text", text: "launched" }], details: {} };
+        }
+      });
+    }`);
+    const { bridge, log } = fakeBridge();
+    const marks: string[] = [];
+    const gates: Array<() => void> = [];
+    bridge.modelRegistry = {
+      step: () => new Promise<void>((resolve) => { gates.push(resolve); }),
+      ping: () => { marks.push("ping"); },
+      mark: (value: string) => { marks.push(value); },
+    };
+    const runner = new TrustedExtensionRunner({ specs: [ext], bridge });
+    await runner.load();
+    const tool = runner.getAgentTools()[0];
+    if (!tool) throw new Error("Missing fixture tool");
+    const turn = new AbortController();
+    await tool.execute("call", {}, turn.signal);
+    // The handler returned; a background continuation it started inside its own
+    // async context must still reach the extension SDK, ctx.ui and the bridge.
+    expect(gates).toHaveLength(1);
+    gates[0]!();
+    await flush();
+    expect(log.userMessages).toEqual(["late-sdk"]);
+    expect(log.sessionName).toBe("late-name");
+    expect(log.ui.map((request) => request.kind)).toContain("notify");
+    expect(marks).toEqual(["ping", "first-done"]);
+    // Ending the turn still retires the detached invocation.
+    expect(gates).toHaveLength(2);
+    turn.abort();
+    gates[1]!();
+    await flush();
+    expect(marks).toEqual(["ping", "first-done", "aborted"]);
+    expect(log.userMessages).toEqual(["late-sdk"]);
     await runner.dispose();
   });
 

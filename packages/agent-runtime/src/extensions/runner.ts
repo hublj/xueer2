@@ -711,7 +711,7 @@ export class TrustedExtensionRunner {
     if (this.bridge.remoteWorkspace && (!options?.cwd || options.cwd === this.bridge.cwd)) {
       return Promise.reject(Object.assign(new Error("extension workspace exec is unavailable for a remote workspace"), { errorCode: "CAPABILITY_UNAVAILABLE" }));
     }
-    const pending = managedExec(command, args, this.bridge.cwd, this.lifecycle.operationSignal, options);
+    const pending = managedExec(command, args, this.bridge.cwd, this.lifecycle.scopeSignal, options);
     this.processes.add(pending);
     void pending.then(() => this.processes.delete(pending), (error: unknown) => {
       this.processes.delete(pending);
@@ -721,7 +721,7 @@ export class TrustedExtensionRunner {
   }
 
   private createUi(extension: LoadedExtension): Record<string, unknown> {
-    const signal = this.lifecycle.operationSignal;
+    const signal = this.lifecycle.scopeSignal;
     const request = (req: TrustedExtensionUiRequest) => {
       signal.throwIfAborted();
       return waitForOperation(this.bridge.requestUi(extension.spec, req, signal), signal).then((response) => {
@@ -785,7 +785,7 @@ export class TrustedExtensionRunner {
   }
 
   private createContext(extension: LoadedExtension, signal: AbortSignal = this.lifecycle.signal): Record<string, unknown> {
-    const bridge = this.operationBridge(this.lifecycle.operationSignal);
+    const bridge = this.operationBridge(this.lifecycle.scopeSignal);
     return {
       // ctx.signal lives across tool calls (as in Pi): the per-call operation signal
       // aborts when a handler returns, which would kill fire-and-forget background
@@ -831,7 +831,7 @@ export class TrustedExtensionRunner {
   }
 
   private createCommandContext(extension: LoadedExtension): Record<string, unknown> {
-    const bridge = this.operationBridge(this.lifecycle.operationSignal);
+    const bridge = this.operationBridge(this.lifecycle.scopeSignal);
     return {
       ...this.createContext(extension),
       getSystemPromptOptions: () => ({}),
@@ -1028,7 +1028,7 @@ export class TrustedExtensionRunner {
       getThinkingLevel: () => bridge.getThinkingLevel(),
       setThinkingLevel: (level: string) => bridge.setThinkingLevel(String(level)),
       setSessionName: (name: string) => {
-        const signal = this.lifecycle.operationSignal;
+        const signal = this.lifecycle.scopeSignal;
         void Promise.resolve(bridge.setSessionName(String(name))).catch((error: unknown) => {
           if (!signal.aborted) this.report(extension.spec.id, "handler_error", errorMessage(error), "setSessionName");
         });
@@ -1049,7 +1049,7 @@ export class TrustedExtensionRunner {
         const member: unknown = Reflect.get(target, key);
         if (typeof member !== "function") return member;
         return (...args: unknown[]) => {
-          this.lifecycle.operationSignal.throwIfAborted();
+          this.lifecycle.scopeSignal.throwIfAborted();
           if (this.disposed) throw new DOMException("Extension disposed", "AbortError");
           return Reflect.apply(member, target, args);
         };
@@ -1064,7 +1064,7 @@ export class TrustedExtensionRunner {
         const value: unknown = Reflect.get(target, key, receiver);
         if (typeof value !== "function") return value;
         return (...args: unknown[]) => {
-          const signal = boundSignal ?? this.lifecycle.operationSignal;
+          const signal = boundSignal ?? this.lifecycle.scopeSignal;
           signal.throwIfAborted();
           if (this.disposed) throw new DOMException("Extension disposed", "AbortError");
           const callArgs = key === "sendUserMessage" ? [args[0], args[1], signal]

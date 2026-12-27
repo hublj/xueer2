@@ -7,6 +7,13 @@ import type { ChangelogEntry } from "./changelog.js";
  */
 export const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.1.4",
+    date: "2026-12-27",
+    highlights: [
+      "【修复·Pi 插件后台任务不再被误杀】之前 pi-subagents 这类 Pi 插件在后台跑 workflow 时，工具一返回，插件后台任务的调用就被误判为已取消，子任务刚启动就报 This operation was aborted，严重时后台服务直接崩溃重连，看起来像卡死。现在工具返回后，后台任务可以继续正常调用插件接口，直到本轮结束或被手动停止才收回。",
+    ],
+  },
+  {
     version: "2.1.3",
     date: "2026-12-27",
     highlights: [
